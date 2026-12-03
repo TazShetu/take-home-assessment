@@ -4,7 +4,7 @@ Build the Pixelforge image app from the [main plan](../plan.md). Complete each m
 
 ## Current stage (2026-12-03)
 
-M01, M02 and M03 are built and committed. Live checks against Pixelforge wait for the owner's API key in `.env`. With no local tunnel (D30), live webhook checks happen on the deployed app in M05-S02. Four [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D15, D17, D21 and D22, needed later. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
+M01, M02 and M03 are built and committed. M04 is built and uncommitted (commits wait for the owner). Live checks against Pixelforge wait for the owner's API key in `.env`. With no local tunnel (D30), live webhook checks happen on the deployed app in M05-S02. Three [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D15, D17 and D22, needed later. D21 is answered: the owner's shared host (FTP and cron, no SSH) instead of Laravel Cloud. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
 
 ## Module status
 
@@ -13,13 +13,13 @@ M01, M02 and M03 are built and committed. Live checks against Pixelforge wait fo
 | M01    | [Foundation and Pixelforge client](modules/M01-foundation-and-pixelforge-client.md) | Required                | 40 min         | Built   |
 | M02    | [Generating](modules/M02-generating.md)                                             | Required                | 55 min         | Built   |
 | M03    | [Webhooks and reconciliation](modules/M03-webhooks-and-reconciliation.md)           | Required                | 45 min         | Built   |
-| M04    | [History and product UX](modules/M04-history-and-product-ux.md)                     | Required                | 25 min         | Planned |
-| M05    | [Deployment and submission](modules/M05-deployment-and-submission.md)               | Required                | 40 min         | Planned |
+| M04    | [History and product UX](modules/M04-history-and-product-ux.md)                     | Required                | 25 min         | Built   |
+| M05    | [Deployment and submission](modules/M05-deployment-and-submission.md)               | Required                | 55 min         | Planned |
 | M06    | [Admin report](modules/M06-admin-report.md)                                         | Stretch A (owner chose) | 40 min         | Planned |
 | M07    | [Credit balances](modules/M07-credit-balances.md)                                   | Stretch B (owner chose) | 50 min         | Planned |
 | M08    | [Optional polish](modules/M08-optional-polish.md)                                   | Optional                | As time allows | Planned |
 
-**Required scope: about 3 h 25 min** (inside the brief's 2–4 hours). Stretch: about 1 h 30 min more.
+**Required scope: about 3 h 40 min** (inside the brief's 2–4 hours). Stretch: about 1 h 30 min more.
 
 ### Time-box rules
 
@@ -40,9 +40,9 @@ M01, M02 and M03 are built and committed. Live checks against Pixelforge wait fo
 | [M03-S01](submodules/M03-S01-signed-webhook-endpoint.md)              | Signed webhook endpoint and deduplication | M02                 | Built    |
 | [M03-S02](submodules/M03-S02-state-machine-and-exact-charging.md)     | State machine and exact charging          | M03-S01             | Built    |
 | [M03-S03](submodules/M03-S03-poll-fallback-and-stuck-work.md)         | Poll fallback and stuck work              | M03-S02             | Built    |
-| [M04-S01](submodules/M04-S01-history-and-live-status.md)              | History and live status                   | M03                 | Planned  |
-| [M04-S02](submodules/M04-S02-navigation-messages-and-empty-states.md) | Navigation, messages and empty states     | M04-S01             | Planned  |
-| [M05-S01](submodules/M05-S01-laravel-cloud-deployment.md)             | Laravel Cloud deployment                  | M04, D21 answer     | Planned  |
+| [M04-S01](submodules/M04-S01-history-and-live-status.md)              | History and live status                   | M03                 | Built    |
+| [M04-S02](submodules/M04-S02-navigation-messages-and-empty-states.md) | Navigation, messages and empty states     | M04-S01             | Built    |
+| [M05-S01](submodules/M05-S01-shared-hosting-deployment.md)            | Shared hosting deployment                 | M04                 | Planned  |
 | [M05-S02](submodules/M05-S02-live-verification-against-pixelforge.md) | Live verification against Pixelforge      | M05-S01             | Planned  |
 | [M05-S03](submodules/M05-S03-readme-and-submission.md)                | README and submission                     | M05-S02, D22 answer | Planned  |
 | [M06-S01](submodules/M06-S01-admin-access-and-daily-report.md)        | Admin access and daily report             | M05, D15 answer     | Planned  |

@@ -32,7 +32,7 @@
 - [ ] `is_admin` + command + gate
 - [ ] `BuildUsageReport` + controller + page
 - [ ] Tests green
-- [ ] Seed the reviewer admin on Cloud (`app:grant-admin`)
+- [ ] Grant the reviewer admin on the server (`app:grant-admin` from a one-off cron job, D21)
 
 ## Evidence
 

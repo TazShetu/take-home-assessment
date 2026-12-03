@@ -26,11 +26,11 @@ class GenerationEstimateController extends Controller
         );
 
         return response()->json([
-            'typical' => $this->money($estimate->typical->priceNanos),
-            'maximum' => $this->money($estimate->maximum->priceNanos),
+            'typical' => Nanodollars::toMoney($estimate->typical->priceNanos),
+            'maximum' => Nanodollars::toMoney($estimate->maximum->priceNanos),
             'providerCost' => [
-                'typical' => $this->money($estimate->typical->providerCostNanos),
-                'maximum' => $this->money($estimate->maximum->providerCostNanos),
+                'typical' => Nanodollars::toMoney($estimate->typical->providerCostNanos),
+                'maximum' => Nanodollars::toMoney($estimate->maximum->providerCostNanos),
             ],
             'markupPercent' => config()->integer('pixelforge.markup_percent'),
             'lines' => array_map(
@@ -44,19 +44,5 @@ class GenerationEstimateController extends Controller
                 $estimate->maximum->lines,
             ),
         ]);
-    }
-
-    /**
-     * An exact amount plus a rounded one for display. Amounts go to the
-     * browser as strings, so JavaScript never does maths on money.
-     *
-     * @return array{usd: string, display: string}
-     */
-    private function money(int $nanodollars): array
-    {
-        return [
-            'usd' => Nanodollars::toUsd($nanodollars),
-            'display' => Nanodollars::display($nanodollars),
-        ];
     }
 }

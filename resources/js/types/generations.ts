@@ -45,16 +45,52 @@ export type GenerationStatus =
     | 'succeeded'
     | 'failed';
 
+export type CostBreakdownLine = {
+    label: string;
+    tokens: number;
+    ratePerMillion: string;
+    cost: Money;
+};
+
+/** How a succeeded generation's price adds up. */
+export type GenerationCostBreakdown = {
+    lines: CostBreakdownLine[];
+    providerCost: Money;
+    markupPercent: number;
+    markup: Money;
+    price: Money;
+};
+
 export type GenerationListItem = {
     id: number;
-    prompt: string;
     status: GenerationStatus;
     statusLabel: string;
+    /** Succeeded or failed. The history page polls while any item is not. */
+    isFinished: boolean;
+    prompt: string;
     sizeLabel: string;
     qualityLabel: string;
-    estimatedPrice: string;
-    maxPrice: string;
-    price: string | null;
-    errorMessage: string | null;
+    referenceImages: string[];
+    estimatedPrice: Money;
+    maxPrice: Money;
+    /** What the user was charged: null until finished, zero when failed. */
+    price: Money | null;
+    failureMessage: string | null;
+    /** Null when there is no image, or Pixelforge's link has expired. */
+    imageUrl: string | null;
+    imageExpired: boolean;
     createdAt: string | null;
+    completedAt: string | null;
+    costBreakdown: GenerationCostBreakdown | null;
+};
+
+/** A page of results from Laravel's paginate(). */
+export type Paginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
 };

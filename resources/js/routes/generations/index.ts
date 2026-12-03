@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
     const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
         createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\GenerationController::create
- * @see app/Http/Controllers/GenerationController.php:40
+ * @see app/Http/Controllers/GenerationController.php:48
  * @route '/generate'
  */
         createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     create.form = createForm
 /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\GenerationController::index
- * @see app/Http/Controllers/GenerationController.php:22
+ * @see app/Http/Controllers/GenerationController.php:28
  * @route '/generations'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\GenerationController::store
- * @see app/Http/Controllers/GenerationController.php:53
+ * @see app/Http/Controllers/GenerationController.php:61
  * @route '/generations'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\GenerationController::store
- * @see app/Http/Controllers/GenerationController.php:53
+ * @see app/Http/Controllers/GenerationController.php:61
  * @route '/generations'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\GenerationController::store
- * @see app/Http/Controllers/GenerationController.php:53
+ * @see app/Http/Controllers/GenerationController.php:61
  * @route '/generations'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +191,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\GenerationController::store
- * @see app/Http/Controllers/GenerationController.php:53
+ * @see app/Http/Controllers/GenerationController.php:61
  * @route '/generations'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +201,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\GenerationController::store
- * @see app/Http/Controllers/GenerationController.php:53
+ * @see app/Http/Controllers/GenerationController.php:61
  * @route '/generations'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

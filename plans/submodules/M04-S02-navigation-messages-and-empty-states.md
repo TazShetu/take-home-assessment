@@ -18,12 +18,12 @@
 
 ## Todo
 
-- [ ] Sidebar items
-- [ ] Failure messages enum
-- [ ] Empty state + testing tips
+- [x] Sidebar items
+- [x] Failure messages enum
+- [x] Empty state + testing tips
 
 ## Evidence
 
-| Check                   | Status  | Evidence |
-| ----------------------- | ------- | -------- |
-| Navigation and messages | Pending |          |
+| Check                   | Status | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navigation and messages | Passed | 2026-12-03, local, uncommitted. `GenerationFailureTest` (unit), 4 tests: every message, the default included, ends with "You were not charged.", stored codes find their message, unknown and missing codes get the default, and API key problems are not explained to users. Generations now store Pixelforge's raw error code and message, and the page shows `GenerationFailure::messageFor(code)`. Sidebar: Generate and History. The footer links to Pixelforge's docs. D24 was built here at the owner's request: login, registration and two-factor land on Generate (`AuthenticationTest`, `RegistrationTest`, plus a test for signed-in users opening the login page). E57 empty state "No images yet" (`test_empty_history_renders`). A page past the last one links back to the latest generations. "Testing tips" on Generate lists the six keywords. Clicking one adds it to the prompt. |

@@ -164,7 +164,7 @@ class ApplyGenerationSnapshotTest extends TestCase
         $this->assertSame(0, $generation->provider_cost_nanos);
         $this->assertSame(0, $generation->price_nanos);
         $this->assertSame('generation_failed', $generation->error_code);
-        $this->assertSame('The model could not produce an image. You were not charged.', $generation->error_message);
+        $this->assertSame('The model could not produce an image', $generation->error_message);
         $this->assertSame('2026-12-03 10:00:30', $generation->completed_at?->format('Y-m-d H:i:s'));
     }
 

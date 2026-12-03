@@ -15,13 +15,14 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 ## Module close checks
 
-- [ ] `composer ci:check` passes.
-- [ ] P1 edge case E56 passes. E53, E55, E59 pass.
+- [x] `composer ci:check` passes.
+- [x] P1 edge case E56 passes. E53, E55, E59 pass.
 - [ ] Manual: `[slow]` shows `queued → processing → succeeded` without a page reload. `[fail]` shows its reason and "Not charged".
-- [ ] [MODULE_INDEX](../MODULE_INDEX.md) updated.
+- [x] [MODULE_INDEX](../MODULE_INDEX.md) updated.
 
 ## Evidence
 
-| Check               | Status  | Evidence |
-| ------------------- | ------- | -------- |
-| Module close checks | Pending |          |
+| Check                            | Status  | Evidence                                                                                               |
+| -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| Automated close checks           | Passed  | 2026-12-03, local, uncommitted. `composer ci:check` green: 210 tests, 207 passing and 3 Fortify skips. |
+| Manual `[slow]` and `[fail]` run | Pending | Needs the API key in `.env`.                                                                           |

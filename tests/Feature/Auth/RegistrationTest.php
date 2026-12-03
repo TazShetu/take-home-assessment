@@ -53,9 +53,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-
-        $user = User::where('email', 'test@example.com')->first();
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('generations.create'));
     }
 
     public function test_new_users_can_open_the_dashboard_without_verifying_their_email()

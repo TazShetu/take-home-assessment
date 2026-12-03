@@ -6,18 +6,19 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 
 ## Needs owner answer
 
-| ID                                       | Question                                                    | Recommendation                                                              | Needed before |
-| ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
-| [D15](#d15--admin-access)                | How do reviewers reach the admin report?                    | Seeded reviewer admin account, password shared in the application form only | M06-S01       |
-| [D17](#d17--starting-balance)            | Starting balance for new users?                             | $1.00 signup credit                                                         | M07-S01       |
-| [D21](#d21--hosting)                     | Do you have a Laravel Cloud account (and GitHub repo name)? | Laravel Cloud, public repo                                                  | M05-S01       |
-| [D22](#d22--publishing-the-plans-folder) | Commit `plans/` to the public repo?                         | Keep it local; README carries the decisions                                 | M05-S03       |
+| ID                                       | Question                                 | Recommendation                                                              | Needed before |
+| ---------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- | ------------- |
+| [D15](#d15--admin-access)                | How do reviewers reach the admin report? | Seeded reviewer admin account, password shared in the application form only | M06-S01       |
+| [D17](#d17--starting-balance)            | Starting balance for new users?          | $1.00 signup credit                                                         | M07-S01       |
+| [D22](#d22--publishing-the-plans-folder) | Commit `plans/` to the public repo?      | Keep it local; README carries the decisions                                 | M05-S03       |
 
 ## Owner confirmations
 
 - **2026-12-03.** The owner chose to build **both stretch goals** (admin report and balances) after the required scope is deployed.
 - **2026-12-03.** D06: email verification is **off**. D26: install **Pest** (it runs the existing PHPUnit classes; new tests keep the PHPUnit style). D30: **no local tunnel**, because the brief only suggests one; webhooks are proven by signed feature tests and live on the deployed app. Keys go into `.env` by the owner, never into chat.
 - **2026-12-03.** The owner asked for readable code over short or clever code, todo lists for multi-step tasks and parallel subagents (Sonnet, high effort) where useful.
+- **2026-12-03.** D24: land on **Generate** after login and registration, and drop Dashboard from the sidebar (done in M04-S02 instead of M08-S02). D31: History's cost breakdown **shows Pixelforge's cost** and the markup, like the Generate page.
+- **2026-12-03.** D21: deploy to the owner's **shared host** instead of Laravel Cloud. It offers PHP 8.4 or 8.5, MySQL, FTP and cron every minute, but no SSH.
 
 ## Money
 
@@ -65,7 +66,7 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 **Recorded (owner, 2026-12-03): off.** Done in M01-S01. The kit's `User` implemented `MustVerifyEmail` and Fortify's `emailVerification` feature is on, while mail goes to the log. Reviewers who register on the deployed app would be stuck at "verify your email".
 
 - Recommendation: remove `MustVerifyEmail` from `User` and the Fortify feature. Update the kit's email verification tests (delete them or replace them with one test showing a new user reaches the app). Mention it in the README.
-- Alternative: configure a real mail provider on Laravel Cloud (Resend, Postmark). This costs setup time and adds a failure point unrelated to the brief.
+- Alternative: configure a real mail provider on the server (Resend, Postmark, or the host's SMTP). This costs setup time and adds a failure point unrelated to the brief.
 
 ### D07 — Submit through a queued job
 
@@ -126,6 +127,10 @@ Every retry reuses the same `Idempotency-Key`, so a retry after an ambiguous tim
 
 **Proposed.** A small collapsible "Testing tips" panel lists Pixelforge's prompt keywords. Reviewers can trigger failures and duplicates without reading the docs. It costs a few lines and shows product sense.
 
+### D31 — Show the cost breakdown, Pixelforge's cost included
+
+**Recorded (owner, 2026-12-03).** Users pay Pixelforge's cost plus 25%, so History's breakdown for a succeeded generation lists the tokens, Pixelforge's rates and cost, our markup and the exact amount charged, matching the estimate panel on the Generate page. This replaces M04-S01's "never send the provider cost to users". The breakdown's totals are the amounts recorded at success, never recalculated.
+
 ### D28 — Deleted users keep financial history
 
 **Proposed.** `generations.user_id` and `credit_transactions.user_id` are nullable with `nullOnDelete`. When a user deletes their account (a kit feature), their charges remain in the admin report as "Deleted user", so the report still matches `GET /v1/usage`.
@@ -172,7 +177,13 @@ Every retry reuses the same `Idempotency-Key`, so a retry after an ambiguous tim
 
 ### D21 — Hosting
 
-**Needs owner.** Laravel Cloud (the brief's suggestion) with managed Postgres or MySQL, a queue worker and the scheduler. Load the `deploying-to-cloud` skill. The owner needs a Laravel Cloud account and a public GitHub repository.
+**Recorded (owner, 2026-12-03).** The owner's shared host, not Laravel Cloud: the brief only suggests Cloud, and the owner has no free account. The host offers PHP 8.4 or 8.5, MySQL, FTP and cron every minute, but **no SSH**. So:
+
+- The release is built on the owner's PC (`composer install --no-dev`, `npm run build`) and uploaded as a zip.
+- Artisan commands (migrations, `optimize`, checks) run from temporary cron jobs that write to a log file.
+- Two permanent cron jobs replace a worker daemon and the scheduler: `schedule:run` and `queue:work --max-time=55`.
+- No SSR server runs: `INERTIA_SSR_ENABLED=false`.
+- The repository is still public on GitHub. Steps in [M05-S01](submodules/M05-S01-shared-hosting-deployment.md).
 
 ### D22 — Publishing the plans folder
 
@@ -180,7 +191,7 @@ Every retry reuses the same `Idempotency-Key`, so a retry after an ambiguous tim
 
 ### D24 — Landing page after login
 
-**Proposed, optional (M08-S02).** After login or registration, land on Generate instead of the kit's placeholder team dashboard. Change the kit's Fortify response redirects (`RedirectsToCurrentTeam`) and update their tests. The dashboard stays reachable.
+**Recorded (owner, 2026-12-03), built in M04-S02.** After login or registration, land on Generate instead of the kit's placeholder team dashboard. Fortify's `home` is `/generate`, the response classes use it, and the unused `RedirectsToCurrentTeam` helper is gone. Signed-in users who open a guest page also go to Generate. Dashboard left the sidebar but stays reachable (team invitations still redirect there).
 
 ### D26 — Test framework
 

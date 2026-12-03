@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Actions\Generations\ApplyGenerationSnapshot;
+use App\Enums\GenerationFailure;
 use App\Enums\GenerationStatus;
 use App\Models\Generation;
 use App\Services\Pixelforge\PixelforgeClient;
@@ -126,8 +127,8 @@ class SubmitGenerationToPixelforge implements ShouldBeUnique, ShouldQueue
         if ($generation !== null) {
             $this->markFailed(
                 $generation,
-                errorCode: 'provider_unavailable',
-                errorMessage: 'Pixelforge is busy. Please try again. You were not charged.',
+                errorCode: GenerationFailure::ProviderUnavailable->value,
+                errorMessage: $exception?->getMessage() ?? 'The submission job failed.',
             );
         }
     }
@@ -150,21 +151,14 @@ class SubmitGenerationToPixelforge implements ShouldBeUnique, ShouldQueue
 
         $this->logFailure($generation, $exception);
 
-        if ($exception->isRetryable()) {
-            $this->markFailed(
-                $generation,
-                errorCode: 'provider_unavailable',
-                errorMessage: 'Pixelforge is busy. Please try again. You were not charged.',
-            );
+        // Overloads, rate limits and timeouts that never cleared all mean
+        // Pixelforge is busy. Final errors keep Pixelforge's own code. The
+        // user sees the matching GenerationFailure message.
+        $errorCode = $exception->isRetryable()
+            ? GenerationFailure::ProviderUnavailable->value
+            : $exception->errorCode;
 
-            return;
-        }
-
-        $this->markFailed(
-            $generation,
-            errorCode: $exception->errorCode,
-            errorMessage: $this->messageForUser($exception),
-        );
+        $this->markFailed($generation, errorCode: $errorCode, errorMessage: $exception->getMessage());
     }
 
     /**
@@ -177,18 +171,11 @@ class SubmitGenerationToPixelforge implements ShouldBeUnique, ShouldQueue
         return max($retryAfterSeconds ?? 0, self::BACKOFF_SECONDS[$step]);
     }
 
-    private function messageForUser(PixelforgeException $exception): string
-    {
-        return match ($exception->errorCode) {
-            'content_policy_violation' => "Blocked by Pixelforge's content policy. You were not charged.",
-            'daily_limit_exceeded' => "Pixelforge's daily limit is reached. It resets at 00:00 UTC. You were not charged.",
-            'validation_failed' => "Pixelforge rejected the request: {$exception->getMessage()} You were not charged.",
-            default => 'Pixelforge could not start this generation. You were not charged.',
-        };
-    }
-
     /**
      * Failed generations are free: both costs are recorded as zero.
+     *
+     * The error message is what went wrong, for us. Users see the
+     * GenerationFailure message for the error code instead.
      */
     private function markFailed(Generation $generation, string $errorCode, string $errorMessage): void
     {

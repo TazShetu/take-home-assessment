@@ -3,12 +3,12 @@
 namespace App\Actions\Generations;
 
 use App\Data\Pixelforge\GenerationSnapshot;
+use App\Enums\GenerationFailure;
 use App\Enums\GenerationStatus;
 use App\Models\Generation;
 use App\Services\Pricing\GenerationPriceCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use UnexpectedValueException;
 
 /**
@@ -203,16 +203,17 @@ class ApplyGenerationSnapshot
 
     /**
      * Failed generations are never billed, so both costs are zero.
+     *
+     * Pixelforge's code and message are kept as they are. Users see the
+     * GenerationFailure message for the code instead.
      */
     private function recordFailure(Generation $current, GenerationSnapshot $snapshot): void
     {
-        $providerMessage = $snapshot->errorMessage ?? 'Pixelforge could not create this image';
-
         $current->fill([
             'provider_cost_nanos' => 0,
             'price_nanos' => 0,
-            'error_code' => $snapshot->errorCode ?? 'generation_failed',
-            'error_message' => Str::finish($providerMessage, '.').' You were not charged.',
+            'error_code' => $snapshot->errorCode ?? GenerationFailure::GenerationFailed->value,
+            'error_message' => $snapshot->errorMessage,
             'completed_at' => $snapshot->completedAt,
         ]);
     }

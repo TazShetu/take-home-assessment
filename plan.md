@@ -13,7 +13,7 @@ A Laravel, Vue and Inertia app where signed-in users generate images through Pix
 | History     | Users see their own generations with live status, estimated and actual cost, the image (or an "expired" placeholder) and clear failure reasons.                                      |
 | Webhooks    | Signed webhooks are verified, deduplicated by event id and applied forward-only, with polling as the fallback.                                                                       |
 | Robustness  | Rate limits, concurrency limits, overloads, daily limits, failures after acceptance and lost or duplicated webhooks all end in a correct, explained state.                           |
-| Deploy      | Running on Laravel Cloud with a worker and scheduler, a few generations left on it, and repository, URL and Pixelforge email submitted.                                              |
+| Deploy      | Running on the owner's shared host (D21) with cron-driven worker and scheduler, a few generations left on it, and repository, URL and Pixelforge email submitted.                    |
 | Stretch A   | An admin report per UTC day and user (spend, provider cost, profit) whose provider cost matches `GET /v1/usage` for the deployed key.                                                |
 | Stretch B   | Balances with fake "Buy credits" packs. Generation is blocked when the worst-case price exceeds available credit.                                                                    |
 

@@ -28,13 +28,15 @@
 
 ## Todo
 
-- [ ] Index route + data class
-- [ ] `Index.vue` + badge + breakdown + money components
-- [ ] Conditional polling
-- [ ] Tests green, manual `[slow]` check
+- [x] Index route + data class
+- [x] `Index.vue` + badge + breakdown + money components
+- [x] Conditional polling
+- [x] Tests green
+- [ ] Manual `[slow]` check (waits for the API key)
 
 ## Evidence
 
-| Check                               | Status  | Evidence |
-| ----------------------------------- | ------- | -------- |
-| History tests and live status check | Pending |          |
+| Check                     | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| History tests             | Passed  | 2026-12-03, local, uncommitted. `GenerationHistoryTest`, 7 tests: guests redirected, E56 (own rows only), E53 (processing, failed and succeeded props, including the exact breakdown of the factory's $0.0723 generation), exact item keys (no internal fields), E55 (expired image flagged and its URL withheld), E59 (21 rows created in the same second: 20 per page, ordered by id), E57. Money is sent as `{usd, display}`, the shape the estimate endpoint already used. The breakdown shows Pixelforge's cost (D31). Each card is a `GenerationCard.vue`. A broken image falls back to a placeholder, and long prompts collapse. Polling starts after mounting, only while an item on the page is unfinished. E58: the prompt is plain interpolation and no page uses `v-html`. The client and SSR bundles build. |
+| Live status with `[slow]` | Pending | Needs the API key and `php artisan dev` (which now runs the scheduler).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |

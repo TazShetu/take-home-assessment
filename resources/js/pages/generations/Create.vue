@@ -29,6 +29,28 @@ defineOptions({
 
 const ESTIMATE_DELAY_MS = 300;
 
+/** Pixelforge's test keywords, so reviewers can try every outcome. */
+const TESTING_KEYWORDS = [
+    { keyword: '[succeed]', effect: 'Never fails at random.' },
+    {
+        keyword: '[fail]',
+        effect: 'Accepted, then fails while generating. Not charged.',
+    },
+    {
+        keyword: '[blocked]',
+        effect: 'Rejected at once by the content policy. Not charged.',
+    },
+    {
+        keyword: '[overloaded]',
+        effect: 'Pixelforge is always busy. We retry for about a minute, then give up. Not charged.',
+    },
+    { keyword: '[slow]', effect: 'Takes 60–90 seconds instead of 5–30.' },
+    {
+        keyword: '[duplicate]',
+        effect: 'Every webhook arrives twice. Still charged once.',
+    },
+];
+
 const prompt = ref('');
 const size = ref('1024x1024');
 const quality = ref('medium');
@@ -95,6 +117,12 @@ watch([prompt, size, quality, filledReferenceImageCount], () => {
 });
 
 onBeforeUnmount(() => clearTimeout(estimateTimer));
+
+function addKeyword(keyword: string): void {
+    const promptSoFar = prompt.value.trimEnd();
+
+    prompt.value = promptSoFar === '' ? keyword : `${promptSoFar} ${keyword}`;
+}
 
 function tokenRange(tokens: number, maxTokens: number): string {
     return tokens === maxTokens
@@ -332,6 +360,42 @@ function tokenRange(tokens: number, maxTokens: number): string {
                     actual cost, and only if the image succeeds. Failed
                     generations are free.
                 </p>
+
+                <details
+                    class="border-t border-sidebar-border/70 pt-4 text-sm"
+                    data-test="testing-tips"
+                >
+                    <summary
+                        class="w-fit cursor-pointer font-medium select-none"
+                    >
+                        Testing tips
+                    </summary>
+                    <p class="mt-2 text-xs text-muted-foreground">
+                        Pixelforge reacts to these keywords anywhere in the
+                        prompt. They still count as prompt text. Click one to
+                        add it.
+                    </p>
+                    <dl class="mt-2 grid gap-2 text-xs">
+                        <div
+                            v-for="tip in TESTING_KEYWORDS"
+                            :key="tip.keyword"
+                            class="grid gap-0.5"
+                        >
+                            <dt>
+                                <button
+                                    type="button"
+                                    class="rounded bg-muted px-1.5 py-0.5 font-mono hover:bg-accent"
+                                    @click="addKeyword(tip.keyword)"
+                                >
+                                    {{ tip.keyword }}
+                                </button>
+                            </dt>
+                            <dd class="text-muted-foreground">
+                                {{ tip.effect }}
+                            </dd>
+                        </div>
+                    </dl>
+                </details>
             </aside>
         </div>
     </div>

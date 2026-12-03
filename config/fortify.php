@@ -73,7 +73,8 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    // Signed-in users start on the Generate page.
+    'home' => '/generate',
 
     /*
     |--------------------------------------------------------------------------

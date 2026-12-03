@@ -53,7 +53,9 @@ class SubmitGenerationJobTest extends TestCase
         $job = $this->runJob($generation);
 
         $job->assertNotReleased();
-        $this->assertFailedForFree($generation, 'content_policy_violation', "Blocked by Pixelforge's content policy. You were not charged.");
+        $this->assertFailedForFree($generation, 'content_policy_violation');
+        // Pixelforge's own message is kept for us. Users see GenerationFailure's.
+        $this->assertSame('Pixelforge said content_policy_violation.', $generation->error_message);
     }
 
     public function test_overloaded_is_released_with_retry_after_then_gives_up()
@@ -70,7 +72,7 @@ class SubmitGenerationJobTest extends TestCase
         // Attempt 6 gives up.
         $this->runJob($generation)->assertNotReleased();
 
-        $this->assertFailedForFree($generation, 'provider_unavailable', 'Pixelforge is busy. Please try again. You were not charged.');
+        $this->assertFailedForFree($generation, 'provider_unavailable');
         Http::assertSentCount(6);
     }
 
@@ -132,11 +134,7 @@ class SubmitGenerationJobTest extends TestCase
 
         $this->runJob($generation)->assertNotReleased();
 
-        $this->assertFailedForFree(
-            $generation,
-            'daily_limit_exceeded',
-            "Pixelforge's daily limit is reached. It resets at 00:00 UTC. You were not charged.",
-        );
+        $this->assertFailedForFree($generation, 'daily_limit_exceeded');
     }
 
     /**
@@ -204,7 +202,8 @@ class SubmitGenerationJobTest extends TestCase
         (new SubmitGenerationToPixelforge($pending))->failed(new RuntimeException('Timed out'));
         (new SubmitGenerationToPixelforge($queued))->failed(new RuntimeException('Timed out'));
 
-        $this->assertFailedForFree($pending, 'provider_unavailable', 'Pixelforge is busy. Please try again. You were not charged.');
+        $this->assertFailedForFree($pending, 'provider_unavailable');
+        $this->assertSame('Timed out', $pending->error_message);
         $this->assertSame(GenerationStatus::Queued, $queued->fresh()->status);
     }
 
@@ -217,13 +216,12 @@ class SubmitGenerationJobTest extends TestCase
         return $job;
     }
 
-    private function assertFailedForFree(Generation $generation, string $errorCode, string $errorMessage): void
+    private function assertFailedForFree(Generation $generation, string $errorCode): void
     {
         $generation->refresh();
 
         $this->assertSame(GenerationStatus::Failed, $generation->status);
         $this->assertSame($errorCode, $generation->error_code);
-        $this->assertSame($errorMessage, $generation->error_message);
         $this->assertSame(0, $generation->price_nanos);
         $this->assertSame(0, $generation->provider_cost_nanos);
     }

@@ -124,7 +124,7 @@ class GenerationFactory extends Factory
             'status' => GenerationStatus::Failed,
             'submit_attempts' => 6,
             'error_code' => 'provider_unavailable',
-            'error_message' => 'Pixelforge is busy. Please try again. You were not charged.',
+            'error_message' => 'Could not reach Pixelforge: Operation timed out',
             'provider_cost_nanos' => 0,
             'price_nanos' => 0,
         ]);

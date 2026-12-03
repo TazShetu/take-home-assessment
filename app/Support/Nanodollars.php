@@ -48,6 +48,20 @@ class Nanodollars
     }
 
     /**
+     * An amount for the browser: exact and rounded, both as strings, so
+     * JavaScript never does maths on money.
+     *
+     * @return array{usd: string, display: string}
+     */
+    public static function toMoney(int $nanodollars): array
+    {
+        return [
+            'usd' => self::toUsd($nanodollars),
+            'display' => self::display($nanodollars),
+        ];
+    }
+
+    /**
      * Format for people: 46125000 → "$0.0461".
      *
      * This rounds for display only. Stored and compared amounts are never rounded.

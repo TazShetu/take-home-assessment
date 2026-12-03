@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Signed-in users who open the login or register page go to Generate.
+        $middleware->redirectUsersTo(fn () => route('generations.create'));
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,

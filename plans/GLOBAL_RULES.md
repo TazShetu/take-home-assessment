@@ -51,7 +51,7 @@ These rules apply to every module and submodule. Read them with the [main plan](
 
 - **Readability over cleverness.** The owner prefers readable code to short or clever code. Prefer small, named classes with one job, explicit `match` statements, enums and early returns. Put a short comment where a business rule lives (markup, rounding, state ranks, retry policy).
 - Follow the conventions the codebase already uses ([repository findings](REPOSITORY_FINDINGS.md)): Action classes with `handle()` in `app/Actions/<Domain>/`, Form Requests in `app/Http/Requests/<Domain>/`, backed enums in `app/Enums/`, readonly data classes in `app/Data/`, Wayfinder for every URL in Vue, Inertia v3 `<Form>`, Tailwind v4 with dark mode, PHPUnit `test_snake_case` methods.
-- Load the matching skills before each task: `laravel-best-practices`, `testing-best-practices`, `inertia-vue-development`, `wayfinder-development`, `tailwindcss-development`, `fortify-development` (auth changes) and `deploying-to-cloud` (M05).
+- Load the matching skills before each task: `laravel-best-practices`, `testing-best-practices`, `inertia-vue-development`, `wayfinder-development`, `tailwindcss-development` and `fortify-development` (auth changes).
 - Use `php artisan make:*` generators with `--no-interaction`. Run `vendor/bin/pint --dirty` before finishing a change.
 
 ## Testing and evidence

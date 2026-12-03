@@ -54,7 +54,14 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('generations.create'));
+    }
+
+    public function test_signed_in_users_who_open_the_login_page_go_to_generate()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('login'))->assertRedirect(route('generations.create'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()

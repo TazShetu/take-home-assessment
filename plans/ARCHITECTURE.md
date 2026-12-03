@@ -190,10 +190,10 @@ Frontend notes from the conventions sweep:
 
 ## Environments
 
-| Environment              | Database                  | Queue and scheduler                                                        | Pixelforge key                    | Webhook URL                                                              |
-| ------------------------ | ------------------------- | -------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| Local (Laragon)          | SQLite                    | `composer run dev` runs `queue:listen`. Add `schedule:work` for reconcile. | Local key                         | Tunnel URL (Expose, ngrok or Cloudflare Tunnel) + `/webhooks/pixelforge` |
-| Deployed (Laravel Cloud) | Managed Postgres or MySQL | Queue worker + scheduler enabled                                           | Deployed key (never used locally) | `https://<app>/webhooks/pixelforge`                                      |
-| Automated tests          | SQLite in memory          | `sync` queue                                                               | Fake (`Http::fake`)               | Not used                                                                 |
+| Environment                 | Database         | Queue and scheduler                                                              | Pixelforge key                    | Webhook URL                                    |
+| --------------------------- | ---------------- | -------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| Local (Laragon)             | SQLite           | `composer run dev` runs the queue worker and `schedule:work`                     | Local key                         | None (D30). The reconcile poll moves statuses. |
+| Deployed (shared host, D21) | MySQL            | Cron every minute: `schedule:run` and `queue:work --max-time=55`. No SSR server. | Deployed key (never used locally) | `https://<domain>/webhooks/pixelforge`         |
+| Automated tests             | SQLite in memory | `sync` queue                                                                     | Fake (`Http::fake`)               | Not used                                       |
 
 App timezone stays **UTC**. Display local times in the browser only where helpful, and always label report days as UTC.
