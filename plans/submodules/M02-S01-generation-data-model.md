@@ -26,12 +26,12 @@
 
 ## Todo
 
-- [ ] Migration + model + enum
-- [ ] Factory states + policy
-- [ ] Tests green
+- [x] Migration + model + enum
+- [x] Factory states + policy
+- [x] Tests green
 
 ## Evidence
 
-| Check               | Status  | Evidence |
-| ------------------- | ------- | -------- |
-| Migration and tests | Pending |          |
+| Check               | Status | Evidence                                                                                                                                                                                                      |
+| ------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration and tests | Passed | 2026-12-03, local. Migration `2026_12_03_000001_create_generations_table` runs. `GenerationModelTest` (UUID v4 kept or generated) and `GenerationPolicyTest` (owner only, ownerless denied), 4 tests passing. |

@@ -37,13 +37,13 @@
 
 ## Todo
 
-- [ ] `ApplyGenerationSnapshot` (forward-only)
-- [ ] Job + outcome handling
-- [ ] Tests green
+- [x] `ApplyGenerationSnapshot` (forward-only)
+- [x] Job + outcome handling
+- [x] Tests green
 - [ ] Live: `[succeed]` and `[blocked]` locally
 
 ## Evidence
 
-| Check                    | Status  | Evidence |
-| ------------------------ | ------- | -------- |
-| Job tests and live check | Pending |          |
+| Check                    | Status  | Evidence                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Job tests and live check | Partial | 2026-12-03, local. `SubmitGenerationJobTest`, 14 tests passing (E13–E24, plus "already at Pixelforge → no HTTP" and `failed()`). `ApplyGenerationSnapshotTest`, 4 tests (forward, never backwards, final never changes, unknown status ignored). Metadata now also sends `app_env`. Live `[succeed]` and `[blocked]` wait for the API key. |

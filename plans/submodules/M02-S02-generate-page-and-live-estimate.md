@@ -43,14 +43,15 @@
 
 ## Todo
 
-- [ ] Routes, requests, rate limiter
-- [ ] Estimate endpoint
-- [ ] `CreateGeneration` + store
-- [ ] `Create.vue` with live estimate
-- [ ] Tests green
+- [x] Routes, requests, rate limiter
+- [x] Estimate endpoint
+- [x] `CreateGeneration` + store
+- [x] `Create.vue` with live estimate (reference URL inputs in `ReferenceImageInputs.vue`)
+- [x] Tests green
+- [ ] Manual check in the browser: the estimate updates while typing
 
 ## Evidence
 
-| Check                                   | Status  | Evidence |
-| --------------------------------------- | ------- | -------- |
-| Feature tests and manual estimate check | Pending |          |
+| Check                                   | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Feature tests and manual estimate check | Partial | 2026-12-03, local. `CreateGenerationTest`, 20 tests passing: guests, validation data provider (empty, whitespace, 4,001 characters, bad size or quality, 5 URLs, `javascript:`, ftp, not a URL, duplicates), 4,000 emoji accepted, store + job + toast, throttle at 10/min, estimate JSON ($0.0723 / $0.0864). Browser check of the live estimate not yet done. Note: vue-tsc 3.3 loses `v-for` variables when a component in the loop has a static attribute containing `//`, so the placeholder is bound. |
