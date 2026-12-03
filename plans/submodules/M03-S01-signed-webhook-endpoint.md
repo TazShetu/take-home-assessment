@@ -41,15 +41,16 @@
 
 ## Todo
 
-- [ ] Route outside `web`
-- [ ] Event table + model
-- [ ] Signature verifier
-- [ ] `RecordPixelforgeEvent`
-- [ ] Tests green
-- [ ] Live: "Send test event" returns 204
+- [x] Route outside `web`
+- [x] Event table + model
+- [x] Signature verifier
+- [x] `RecordPixelforgeEvent`
+- [x] Tests green
+- [ ] Live: "Send test event" returns 204 (on the deployed app in M05-S02: no local tunnel, D30)
 
 ## Evidence
 
-| Check                            | Status  | Evidence |
-| -------------------------------- | ------- | -------- |
-| Webhook tests and dashboard ping | Pending |          |
+| Check                       | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Webhook tests               | Passed  | 2026-12-03, local. `PixelforgeWebhookTest`, 26 tests: E30, E31/E32 (7 bad signatures), E33 (±301 s rejected, ±300 s accepted), E34/E35, E25, E39–E41, E42 (3 bodies), E43, E78/E81, E79 (secret unset and empty). Also: a late event is `stale`, a UUID never matches a row that has another Pixelforge id, a ping named only by its headers is accepted, and an event for a generation we gave up on applies (D10). |
+| Dashboard "Send test event" | Pending | Needs the deployed app's webhook URL (M05-S02).                                                                                                                                                                                                                                                                                                                                                                      |

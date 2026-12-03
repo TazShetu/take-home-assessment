@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configureDevCommands();
     }
 
     /**
@@ -74,5 +76,17 @@ class AppServiceProvider extends ServiceProvider
         // The Generate page asks for a fresh estimate as the user types.
         RateLimiter::for('generation-estimates', fn (Request $request) => Limit::perMinute(120)
             ->by((string) $request->user()?->id));
+    }
+
+    /**
+     * Add the scheduler to `php artisan dev`.
+     *
+     * Locally there is no tunnel for Pixelforge's webhooks, so the scheduled
+     * pixelforge:reconcile command is what moves generations to their final
+     * status.
+     */
+    protected function configureDevCommands(): void
+    {
+        DevCommands::artisan('schedule:work', 'scheduler');
     }
 }

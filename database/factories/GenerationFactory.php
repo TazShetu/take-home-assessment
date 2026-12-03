@@ -113,4 +113,20 @@ class GenerationFactory extends Factory
             'completed_at' => now(),
         ]);
     }
+
+    /**
+     * Our submission job gave up before Pixelforge accepted it, so we never
+     * learned a Pixelforge id. After a timeout, Pixelforge may have it anyway.
+     */
+    public function failedBeforeAcceptance(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => GenerationStatus::Failed,
+            'submit_attempts' => 6,
+            'error_code' => 'provider_unavailable',
+            'error_message' => 'Pixelforge is busy. Please try again. You were not charged.',
+            'provider_cost_nanos' => 0,
+            'price_nanos' => 0,
+        ]);
+    }
 }

@@ -4,7 +4,7 @@ Build the Pixelforge image app from the [main plan](../plan.md). Complete each m
 
 ## Current stage (2026-12-03)
 
-M01 and M02 are built and committed. Live checks against Pixelforge wait for the owner's API key in `.env`. Four [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D15, D17, D21 and D22, needed later. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
+M01, M02 and M03 are built and committed. Live checks against Pixelforge wait for the owner's API key in `.env`. With no local tunnel (D30), live webhook checks happen on the deployed app in M05-S02. Four [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D15, D17, D21 and D22, needed later. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
 
 ## Module status
 
@@ -12,7 +12,7 @@ M01 and M02 are built and committed. Live checks against Pixelforge wait for the
 | ------ | ----------------------------------------------------------------------------------- | ----------------------- | -------------- | ------- |
 | M01    | [Foundation and Pixelforge client](modules/M01-foundation-and-pixelforge-client.md) | Required                | 40 min         | Built   |
 | M02    | [Generating](modules/M02-generating.md)                                             | Required                | 55 min         | Built   |
-| M03    | [Webhooks and reconciliation](modules/M03-webhooks-and-reconciliation.md)           | Required                | 45 min         | Planned |
+| M03    | [Webhooks and reconciliation](modules/M03-webhooks-and-reconciliation.md)           | Required                | 45 min         | Built   |
 | M04    | [History and product UX](modules/M04-history-and-product-ux.md)                     | Required                | 25 min         | Planned |
 | M05    | [Deployment and submission](modules/M05-deployment-and-submission.md)               | Required                | 40 min         | Planned |
 | M06    | [Admin report](modules/M06-admin-report.md)                                         | Stretch A (owner chose) | 40 min         | Planned |
@@ -37,9 +37,9 @@ M01 and M02 are built and committed. Live checks against Pixelforge wait for the
 | [M02-S01](submodules/M02-S01-generation-data-model.md)                | Generation data model                     | M01                 | Built    |
 | [M02-S02](submodules/M02-S02-generate-page-and-live-estimate.md)      | Generate page and live estimate           | M02-S01             | Built    |
 | [M02-S03](submodules/M02-S03-submission-job-and-provider-limits.md)   | Submission job and provider limits        | M02-S02             | Built    |
-| [M03-S01](submodules/M03-S01-signed-webhook-endpoint.md)              | Signed webhook endpoint and deduplication | M02                 | Planned  |
-| [M03-S02](submodules/M03-S02-state-machine-and-exact-charging.md)     | State machine and exact charging          | M03-S01             | Planned  |
-| [M03-S03](submodules/M03-S03-poll-fallback-and-stuck-work.md)         | Poll fallback and stuck work              | M03-S02             | Planned  |
+| [M03-S01](submodules/M03-S01-signed-webhook-endpoint.md)              | Signed webhook endpoint and deduplication | M02                 | Built    |
+| [M03-S02](submodules/M03-S02-state-machine-and-exact-charging.md)     | State machine and exact charging          | M03-S01             | Built    |
+| [M03-S03](submodules/M03-S03-poll-fallback-and-stuck-work.md)         | Poll fallback and stuck work              | M03-S02             | Built    |
 | [M04-S01](submodules/M04-S01-history-and-live-status.md)              | History and live status                   | M03                 | Planned  |
 | [M04-S02](submodules/M04-S02-navigation-messages-and-empty-states.md) | Navigation, messages and empty states     | M04-S01             | Planned  |
 | [M05-S01](submodules/M05-S01-laravel-cloud-deployment.md)             | Laravel Cloud deployment                  | M04, D21 answer     | Planned  |

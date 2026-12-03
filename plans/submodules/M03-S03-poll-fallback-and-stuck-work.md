@@ -16,22 +16,23 @@
 
 `tests/Feature/Generations/ReconcileGenerationsTest.php`
 
-| Edge     | Test                                            | Asserts                                                               |
-| -------- | ----------------------------------------------- | --------------------------------------------------------------------- |
-| E46 (P1) | `test_quiet_generation_is_completed_by_polling` | Faked GET → `succeeded` and charged once. A later webhook is `stale`. |
-| E47      | `test_slow_generation_stays_processing`         | GET says `processing` → unchanged, not failed.                        |
-| E48      | `test_run_stops_at_first_rate_limit`            | Second request not sent.                                              |
-| E49      | `test_not_found_is_logged_and_skipped`          | Row unchanged.                                                        |
-| E27      | `test_stuck_pending_is_redispatched`            | Job pushed for a `pending` row older than 2 minutes.                  |
+| Edge     | Test                                                           | Asserts                                                               |
+| -------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| E46 (P1) | `test_quiet_generation_is_completed_by_polling`                | Faked GET → `succeeded` and charged once. A later webhook is `stale`. |
+| E47      | `test_slow_generation_stays_processing`                        | GET says `processing` → unchanged, not failed.                        |
+| E48      | `test_run_stops_at_the_first_rate_limit_or_connection_failure` | Second request not sent.                                              |
+| E49      | `test_not_found_is_logged_and_skipped`                         | Row unchanged.                                                        |
+| E27      | `test_stuck_pending_is_redispatched`                           | Job pushed for a `pending` row older than 2 minutes.                  |
 
 ## Todo
 
-- [ ] Command + schedule
-- [ ] Tests green
-- [ ] Live: stop the tunnel, run `[succeed]`, watch it complete
+- [x] Command + schedule
+- [x] Tests green
+- [ ] Live: run `[succeed]` locally and watch the poll complete it (no tunnel locally, D30, so every local generation completes this way)
 
 ## Evidence
 
-| Check                          | Status  | Evidence |
-| ------------------------------ | ------- | -------- |
-| Reconcile tests and live check | Pending |          |
+| Check                             | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reconcile tests                   | Passed  | 2026-12-03, local. `ReconcileGenerationsTest`, 8 tests: E46 (polled to `succeeded`, charged once, a later webhook is stale), E47, E48 (429 and an unreachable Pixelforge both stop the run after one request), E49 (404 logged and skipped), E27 (only pending rows older than 2 minutes are re-queued), at most 10 polls a run and only quiet ones, and one unreadable generation does not stop the run. |
+| Live `[succeed]` through the poll | Pending | Waits for the API key in `.env`. `php artisan dev` now also runs `schedule:work`.                                                                                                                                                                                                                                                                                                                         |

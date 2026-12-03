@@ -33,13 +33,13 @@ Complete `ApplyGenerationSnapshot::handle(Generation, GenerationSnapshot, string
 
 ## Todo
 
-- [ ] Forward-only + harmless refresh
-- [ ] Success charging, failure zeroing
-- [ ] D10 exception
-- [ ] Tests green
+- [x] Forward-only + harmless refresh
+- [x] Success charging, failure zeroing
+- [x] D10 exception
+- [x] Tests green
 
 ## Evidence
 
-| Check       | Status  | Evidence |
-| ----------- | ------- | -------- |
-| State tests | Pending |          |
+| Check       | Status | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| State tests | Passed | 2026-12-03, local. `ApplyGenerationSnapshotTest`, 13 tests: docs usage sample charged 305,510,000 and 381,887,500 nanos, E36, E37, E38 (money unchanged, image URL refreshed), E51 (error stored, $0), E09 (generation's own rates), E44 (throws, nothing written), E50 (D10: give-up replaced and charged), plus a D10 give-up following Pixelforge while still processing. The harmless refresh happens only for the same status. A different final status is logged, never applied. |

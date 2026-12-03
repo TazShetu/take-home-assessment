@@ -5,25 +5,40 @@ namespace App\Actions\Generations;
 use App\Data\Pixelforge\GenerationSnapshot;
 use App\Enums\GenerationStatus;
 use App\Models\Generation;
+use App\Services\Pricing\GenerationPriceCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use UnexpectedValueException;
 
 /**
  * The single place where what Pixelforge reports (a POST response, a webhook
- * or a poll) is written to a generation.
+ * or a poll) is written to a generation, and the only place that charges.
  */
 class ApplyGenerationSnapshot
 {
+    public function __construct(private GenerationPriceCalculator $calculator)
+    {
+        //
+    }
+
     /**
      * Apply the snapshot only if it moves the generation forward.
      *
-     * Pixelforge's updates can arrive late, twice or out of order. Comparing
-     * status ranks means an older update can never undo a newer one, and a
-     * finished generation never changes.
+     * Pixelforge's updates can arrive late, twice or out of order. Each status
+     * has a rank, and a generation only ever moves to a higher one:
      *
+     *     pending 0 → queued 1 → processing 2 → succeeded 3 | failed 3
+     *
+     * So an older update can never undo a newer one, and a finished generation
+     * never changes, which is also what stops it being charged twice.
+     *
+     * @param  'submit'|'webhook'|'poll'  $source  Where the snapshot came from, for the logs.
      * @return bool Whether the generation's status changed.
+     *
+     * @throws UnexpectedValueException when a succeeded snapshot has no usage or rates
      */
-    public function handle(Generation $generation, GenerationSnapshot $snapshot): bool
+    public function handle(Generation $generation, GenerationSnapshot $snapshot, string $source): bool
     {
         $reportedStatus = GenerationStatus::tryFrom($snapshot->status);
 
@@ -32,20 +47,25 @@ class ApplyGenerationSnapshot
                 'generation_id' => $generation->id,
                 'pixelforge_id' => $snapshot->id,
                 'status' => $snapshot->status,
+                'source' => $source,
             ]);
 
             return false;
         }
 
-        return DB::transaction(function () use ($generation, $snapshot, $reportedStatus) {
+        return DB::transaction(function () use ($generation, $snapshot, $reportedStatus, $source) {
             // Lock the row so two updates arriving together are applied one at a time.
             $current = Generation::query()->lockForUpdate()->findOrFail($generation->id);
 
-            if ($reportedStatus->rank() <= $current->status->rank()) {
+            if ($this->isLocalGiveUp($current)) {
+                $this->undoLocalGiveUp($current, $source);
+            } elseif ($reportedStatus->rank() <= $current->status->rank()) {
+                $this->refreshWithoutMovingForward($current, $snapshot, $reportedStatus, $source);
+
                 return false;
             }
 
-            $current->update([
+            $current->fill([
                 'pixelforge_id' => $current->pixelforge_id ?? $snapshot->id,
                 'status' => $reportedStatus,
                 'provider_created_at' => $snapshot->createdAt ?? $current->provider_created_at,
@@ -53,7 +73,147 @@ class ApplyGenerationSnapshot
                 'last_synced_at' => now(),
             ]);
 
+            if ($reportedStatus === GenerationStatus::Succeeded) {
+                $this->charge($current, $snapshot);
+            }
+
+            if ($reportedStatus === GenerationStatus::Failed) {
+                $this->recordFailure($current, $snapshot);
+            }
+
+            $current->save();
+
+            if ($reportedStatus->isFinal()) {
+                Log::info('A generation finished.', [
+                    'generation_id' => $current->id,
+                    'pixelforge_id' => $current->pixelforge_id,
+                    'status' => $current->status->value,
+                    'price_nanos' => $current->price_nanos,
+                    'source' => $source,
+                ]);
+            }
+
             return true;
         });
+    }
+
+    /**
+     * Whether our submission job gave up before Pixelforge told us it had the
+     * generation. After a timeout, Pixelforge may have created it anyway.
+     */
+    private function isLocalGiveUp(Generation $current): bool
+    {
+        return $current->status === GenerationStatus::Failed && $current->pixelforge_id === null;
+    }
+
+    /**
+     * The one exception to "final states never change". Pixelforge has shown
+     * it created a generation we had marked failed, and it will bill us if that
+     * generation succeeds. Its status replaces our local give-up, so the user
+     * is charged only if the image was actually made.
+     */
+    private function undoLocalGiveUp(Generation $current, string $source): void
+    {
+        Log::warning('Pixelforge created a generation we had given up on. Using its status instead.', [
+            'generation_id' => $current->id,
+            'local_error_code' => $current->error_code,
+            'source' => $source,
+        ]);
+
+        $current->fill([
+            'error_code' => null,
+            'error_message' => null,
+            'provider_cost_nanos' => null,
+            'price_nanos' => null,
+        ]);
+    }
+
+    /**
+     * The snapshot is not newer than what we have, so status and money stay
+     * as they are. The same status still confirms we are up to date, and a
+     * succeeded one may carry a freshly signed image URL.
+     */
+    private function refreshWithoutMovingForward(
+        Generation $current,
+        GenerationSnapshot $snapshot,
+        GenerationStatus $reportedStatus,
+        string $source,
+    ): void {
+        if ($reportedStatus !== $current->status) {
+            // Pixelforge promises final states are final. If it reports a
+            // different one, keep ours but leave a trace, because the bill
+            // may not match.
+            if ($reportedStatus->isFinal() && $current->status->isFinal()) {
+                Log::warning('Pixelforge reported a different final status for a finished generation.', [
+                    'generation_id' => $current->id,
+                    'pixelforge_id' => $current->pixelforge_id,
+                    'our_status' => $current->status->value,
+                    'reported_status' => $reportedStatus->value,
+                    'source' => $source,
+                ]);
+            }
+
+            return;
+        }
+
+        $current->last_synced_at = now();
+
+        if ($reportedStatus === GenerationStatus::Succeeded && $snapshot->imageUrl !== null) {
+            $current->image_url = $snapshot->imageUrl;
+            $current->image_url_expires_at = $snapshot->imageUrlExpiresAt;
+        }
+
+        $current->save();
+    }
+
+    /**
+     * Charge for a generation that has just succeeded.
+     *
+     * The cost comes from the usage Pixelforge reports and the rates stored on
+     * this generation (fixed when Pixelforge created it), never from the
+     * current price list. Our price is that cost plus the markup.
+     */
+    private function charge(Generation $current, GenerationSnapshot $snapshot): void
+    {
+        if ($snapshot->usage === null || $snapshot->rates === null) {
+            throw new UnexpectedValueException(
+                "Pixelforge reported generation [{$snapshot->id}] as succeeded without usage or rates, so it cannot be charged.",
+            );
+        }
+
+        $price = $this->calculator->priceFor($snapshot->usage, $snapshot->rates);
+
+        $current->fill([
+            'input_text_tokens' => $snapshot->usage->inputTextTokens,
+            'input_image_tokens' => $snapshot->usage->inputImageTokens,
+            'output_tokens' => $snapshot->usage->outputTokens,
+            'reasoning_tokens' => $snapshot->usage->reasoningTokens,
+            'rates' => $snapshot->rates->toArray(),
+            'provider_cost_nanos' => $price->providerCostNanos,
+            'price_nanos' => $price->priceNanos,
+            'image_url' => $snapshot->imageUrl,
+            'image_url_expires_at' => $snapshot->imageUrlExpiresAt,
+            'completed_at' => $snapshot->completedAt,
+        ]);
+
+        // Balances (M07) debit the user here, inside this same transaction.
+        // Lock order: this generation first, then the user, so this cannot
+        // deadlock with creating a generation, which locks only the user.
+    }
+
+    /**
+     * Failed generations are never billed, so both costs are zero.
+     */
+    private function recordFailure(Generation $current, GenerationSnapshot $snapshot): void
+    {
+        $providerMessage = $snapshot->errorMessage ?? 'Pixelforge could not create this image';
+
+        $current->fill([
+            'provider_cost_nanos' => 0,
+            'price_nanos' => 0,
+            'error_code' => $snapshot->errorCode ?? 'generation_failed',
+            'error_message' => Str::finish($providerMessage, '.').' You were not charged.',
+            'completed_at' => $snapshot->completedAt,
+        ]);
     }
 }

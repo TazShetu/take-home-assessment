@@ -53,6 +53,13 @@ class SubmitGenerationToPixelforge implements ShouldBeUnique, ShouldQueue
 
     public int $backoff = 10;
 
+    /**
+     * Release the unique lock after 20 minutes even if the job never finished
+     * (a crashed worker, say). The job gives up after 15, so by then a stuck
+     * generation can be queued again by pixelforge:reconcile.
+     */
+    public int $uniqueFor = 1200;
+
     public function __construct(public Generation $generation)
     {
         //
@@ -106,7 +113,7 @@ class SubmitGenerationToPixelforge implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $applySnapshot->handle($generation, $result->generation);
+        $applySnapshot->handle($generation, $result->generation, source: 'submit');
     }
 
     /**

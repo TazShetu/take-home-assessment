@@ -16,17 +16,18 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 ## Module close checks
 
-- [ ] `composer ci:check` passes.
-- [ ] P1 edge cases E30, E31, E33, E34, E36, E37, E46, E51 pass.
+- [x] `composer ci:check` passes.
+- [x] P1 edge cases E30, E31, E33, E34, E36, E37, E46, E51 pass.
 - [ ] Live (local, through the tunnel):
     - Dashboard "Send test event" returns 204.
     - `[duplicate]` is charged once.
     - `[fail]` costs $0.
     - With the tunnel stopped, `[succeed]` still completes through the poll.
-- [ ] [MODULE_INDEX](../MODULE_INDEX.md) updated.
+- [x] [MODULE_INDEX](../MODULE_INDEX.md) updated.
 
 ## Evidence
 
-| Check               | Status  | Evidence |
-| ------------------- | ------- | -------- |
-| Module close checks | Pending |          |
+| Check                  | Status  | Evidence                                                                                                                                                       |
+| ---------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Automated close checks | Passed  | 2026-12-03, local. `composer ci:check` green: 198 tests, 195 passing and 3 Fortify skips. All P1 rows pass.                                                    |
+| Live checks            | Pending | No local tunnel (D30): the ping, `[duplicate]` and `[fail]` checks move to the deployed app (M05-S02). The local `[succeed]` poll check waits for the API key. |
