@@ -6,10 +6,10 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Noth
 
 **Prerequisites** [M07](M07-credit-balances.md) closed and deployed.
 
-| Submodule | Focus | Time box |
-|---|---|---|
-| [M08-S01](../submodules/M08-S01-stored-image-copies.md) | Stored image copies | 30 min |
-| [M08-S02](../submodules/M08-S02-accessibility-and-visual-polish.md) | Landing page, accessibility and visual polish | 20 min |
+| Submodule                                                           | Focus                                         | Time box |
+| ------------------------------------------------------------------- | --------------------------------------------- | -------- |
+| [M08-S01](../submodules/M08-S01-stored-image-copies.md)             | Stored image copies                           | 30 min   |
+| [M08-S02](../submodules/M08-S02-accessibility-and-visual-polish.md) | Landing page, accessibility and visual polish | 20 min   |
 
 ## Module close checks
 

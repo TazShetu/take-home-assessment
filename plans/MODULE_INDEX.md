@@ -4,20 +4,20 @@ Build the Pixelforge image app from the [main plan](../plan.md). Complete each m
 
 ## Current stage (2026-12-03)
 
-Planning is complete. Five [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D06 (email verification) blocks M01-S01. D15, D17, D21 and D22 are needed later. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
+M01 is built (uncommitted; commits wait for the owner). Four [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D15, D17, D21 and D22, needed later. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
 
 ## Module status
 
-| Module | Focus | Scope | Budget | Status |
-|---|---|---|---|---|
-| M01 | [Foundation and Pixelforge client](modules/M01-foundation-and-pixelforge-client.md) | Required | 40 min | Planned |
-| M02 | [Generating](modules/M02-generating.md) | Required | 55 min | Planned |
-| M03 | [Webhooks and reconciliation](modules/M03-webhooks-and-reconciliation.md) | Required | 45 min | Planned |
-| M04 | [History and product UX](modules/M04-history-and-product-ux.md) | Required | 25 min | Planned |
-| M05 | [Deployment and submission](modules/M05-deployment-and-submission.md) | Required | 40 min | Planned |
-| M06 | [Admin report](modules/M06-admin-report.md) | Stretch A (owner chose) | 40 min | Planned |
-| M07 | [Credit balances](modules/M07-credit-balances.md) | Stretch B (owner chose) | 50 min | Planned |
-| M08 | [Optional polish](modules/M08-optional-polish.md) | Optional | As time allows | Planned |
+| Module | Focus                                                                     | Scope                   | Budget         | Status  |
+| ------ | ------------------------------------------------------------------------- | ----------------------- | -------------- | ------- |
+| Built |
+| M02    | [Generating](modules/M02-generating.md)                                   | Required                | 55 min         | Planned |
+| M03    | [Webhooks and reconciliation](modules/M03-webhooks-and-reconciliation.md) | Required                | 45 min         | Planned |
+| M04    | [History and product UX](modules/M04-history-and-product-ux.md)           | Required                | 25 min         | Planned |
+| M05    | [Deployment and submission](modules/M05-deployment-and-submission.md)     | Required                | 40 min         | Planned |
+| M06    | [Admin report](modules/M06-admin-report.md)                               | Stretch A (owner chose) | 40 min         | Planned |
+| M07    | [Credit balances](modules/M07-credit-balances.md)                         | Stretch B (owner chose) | 50 min         | Planned |
+| M08    | [Optional polish](modules/M08-optional-polish.md)                         | Optional                | As time allows | Planned |
 
 **Required scope: about 3 h 25 min** (inside the brief's 2–4 hours). Stretch: about 1 h 30 min more.
 
@@ -29,41 +29,41 @@ Planning is complete. Five [owner decisions](OPEN_DECISIONS.md#needs-owner-answe
 
 ## Submodules
 
-| Submodule | Focus | Depends on | Status |
-|---|---|---|---|
-| [M01-S01](submodules/M01-S01-setup-conventions-and-accounts.md) | Setup, conventions and accounts | D06 answer | Planned |
-| [M01-S02](submodules/M01-S02-pixelforge-client.md) | Pixelforge API client | M01-S01 | Planned |
-| [M01-S03](submodules/M01-S03-money-and-price-calculator.md) | Money and price calculator | M01-S01 | Planned |
-| [M02-S01](submodules/M02-S01-generation-data-model.md) | Generation data model | M01 | Planned |
-| [M02-S02](submodules/M02-S02-generate-page-and-live-estimate.md) | Generate page and live estimate | M02-S01 | Planned |
-| [M02-S03](submodules/M02-S03-submission-job-and-provider-limits.md) | Submission job and provider limits | M02-S02 | Planned |
-| [M03-S01](submodules/M03-S01-signed-webhook-endpoint.md) | Signed webhook endpoint and deduplication | M02 | Planned |
-| [M03-S02](submodules/M03-S02-state-machine-and-exact-charging.md) | State machine and exact charging | M03-S01 | Planned |
-| [M03-S03](submodules/M03-S03-poll-fallback-and-stuck-work.md) | Poll fallback and stuck work | M03-S02 | Planned |
-| [M04-S01](submodules/M04-S01-history-and-live-status.md) | History and live status | M03 | Planned |
-| [M04-S02](submodules/M04-S02-navigation-messages-and-empty-states.md) | Navigation, messages and empty states | M04-S01 | Planned |
-| [M05-S01](submodules/M05-S01-laravel-cloud-deployment.md) | Laravel Cloud deployment | M04, D21 answer | Planned |
-| [M05-S02](submodules/M05-S02-live-verification-against-pixelforge.md) | Live verification against Pixelforge | M05-S01 | Planned |
-| [M05-S03](submodules/M05-S03-readme-and-submission.md) | README and submission | M05-S02, D22 answer | Planned |
-| [M06-S01](submodules/M06-S01-admin-access-and-daily-report.md) | Admin access and daily report | M05, D15 answer | Planned |
-| [M06-S02](submodules/M06-S02-usage-reconciliation-with-pixelforge.md) | Usage reconciliation with Pixelforge | M06-S01 | Planned |
-| [M07-S01](submodules/M07-S01-ledger-and-buy-credits.md) | Ledger, signup credit and buy credits | M06, D17 answer | Planned |
-| [M07-S02](submodules/M07-S02-affordability-and-balance-charging.md) | Affordability check and balance charging | M07-S01 | Planned |
-| [M08-S01](submodules/M08-S01-stored-image-copies.md) | Stored image copies | M07 | Optional |
-| [M08-S02](submodules/M08-S02-accessibility-and-visual-polish.md) | Accessibility and visual polish | M07 | Optional |
+| Submodule                                                             | Focus                                     | Depends on          | Status   |
+| --------------------------------------------------------------------- | ----------------------------------------- | ------------------- | -------- |
+| D06 answer                                                           | Built                                     |
+| Built                                                                |
+| Built                                                                |
+| [M02-S01](submodules/M02-S01-generation-data-model.md)                | Generation data model                     | M01                 | Planned  |
+| [M02-S02](submodules/M02-S02-generate-page-and-live-estimate.md)      | Generate page and live estimate           | M02-S01             | Planned  |
+| [M02-S03](submodules/M02-S03-submission-job-and-provider-limits.md)   | Submission job and provider limits        | M02-S02             | Planned  |
+| [M03-S01](submodules/M03-S01-signed-webhook-endpoint.md)              | Signed webhook endpoint and deduplication | M02                 | Planned  |
+| [M03-S02](submodules/M03-S02-state-machine-and-exact-charging.md)     | State machine and exact charging          | M03-S01             | Planned  |
+| [M03-S03](submodules/M03-S03-poll-fallback-and-stuck-work.md)         | Poll fallback and stuck work              | M03-S02             | Planned  |
+| [M04-S01](submodules/M04-S01-history-and-live-status.md)              | History and live status                   | M03                 | Planned  |
+| [M04-S02](submodules/M04-S02-navigation-messages-and-empty-states.md) | Navigation, messages and empty states     | M04-S01             | Planned  |
+| [M05-S01](submodules/M05-S01-laravel-cloud-deployment.md)             | Laravel Cloud deployment                  | M04, D21 answer     | Planned  |
+| [M05-S02](submodules/M05-S02-live-verification-against-pixelforge.md) | Live verification against Pixelforge      | M05-S01             | Planned  |
+| [M05-S03](submodules/M05-S03-readme-and-submission.md)                | README and submission                     | M05-S02, D22 answer | Planned  |
+| [M06-S01](submodules/M06-S01-admin-access-and-daily-report.md)        | Admin access and daily report             | M05, D15 answer     | Planned  |
+| [M06-S02](submodules/M06-S02-usage-reconciliation-with-pixelforge.md) | Usage reconciliation with Pixelforge      | M06-S01             | Planned  |
+| [M07-S01](submodules/M07-S01-ledger-and-buy-credits.md)               | Ledger, signup credit and buy credits     | M06, D17 answer     | Planned  |
+| [M07-S02](submodules/M07-S02-affordability-and-balance-charging.md)   | Affordability check and balance charging  | M07-S01             | Planned  |
+| [M08-S01](submodules/M08-S01-stored-image-copies.md)                  | Stored image copies                       | M07                 | Optional |
+| [M08-S02](submodules/M08-S02-accessibility-and-visual-polish.md)      | Accessibility and visual polish           | M07                 | Optional |
 
 ## Brief traceability
 
-| Brief item | Where it is built | Proof |
-|---|---|---|
-| Generate page: prompt, size, quality, reference URLs | M02-S02 | E04–E07, E29 |
-| Cost shown before submitting | M01-S03, M02-S02 | E01, E02 |
-| Cost + 25%, estimate first, actual after completion, failures free | M01-S03, M03-S02 | E01–E03, E09–E12, E14, E51 |
-| Sub-cent handling | D01, D27 | E11 |
-| History: live status, estimated and actual cost, image | M04-S01 | E53–E59 |
-| Webhooks: verified, duplicates and out-of-order handled, never recorded twice | M03-S01, M03-S02 | E30–E45 |
-| Limits, overloads, failures | M02-S03, M03-S03 | E13–E28, E46–E50 |
-| Deploy publicly, leave generations, submit repo, URL and Pixelforge email | M05 | E77–E81, M05-S02 checklist |
-| Stretch A: admin report per day and user, matching `GET /v1/usage` | M06 | E52, E60–E67 |
-| Stretch B: balances, Buy credits, block when unaffordable | M07 | E68–E76 |
-| Code quality: readable, easy to change | [Global Rules](GLOBAL_RULES.md#code-style) | Owner review and `composer ci:check` |
+| Brief item                                                                    | Where it is built                          | Proof                                |
+| ----------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
+| Generate page: prompt, size, quality, reference URLs                          | M02-S02                                    | E04–E07, E29                         |
+| Cost shown before submitting                                                  | M01-S03, M02-S02                           | E01, E02                             |
+| Cost + 25%, estimate first, actual after completion, failures free            | M01-S03, M03-S02                           | E01–E03, E09–E12, E14, E51           |
+| Sub-cent handling                                                             | D01, D27                                   | E11                                  |
+| History: live status, estimated and actual cost, image                        | M04-S01                                    | E53–E59                              |
+| Webhooks: verified, duplicates and out-of-order handled, never recorded twice | M03-S01, M03-S02                           | E30–E45                              |
+| Limits, overloads, failures                                                   | M02-S03, M03-S03                           | E13–E28, E46–E50                     |
+| Deploy publicly, leave generations, submit repo, URL and Pixelforge email     | M05                                        | E77–E81, M05-S02 checklist           |
+| Stretch A: admin report per day and user, matching `GET /v1/usage`            | M06                                        | E52, E60–E67                         |
+| Stretch B: balances, Buy credits, block when unaffordable                     | M07                                        | E68–E76                              |
+| Code quality: readable, easy to change                                        | [Global Rules](GLOBAL_RULES.md#code-style) | Owner review and `composer ci:check` |

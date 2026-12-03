@@ -10,9 +10,9 @@ Complete `ApplyGenerationSnapshot::handle(Generation, GenerationSnapshot, string
 2. Incoming rank ≤ current rank: refresh only `image_url`, `image_url_expires_at` and `last_synced_at`, and return `stale`.
 3. D10 exception: current `failed` with `pixelforge_id` null (local give-up) accepts the provider snapshot.
 4. → `succeeded`:
-   - Require `usage` and `rates`, else throw (E44).
-   - `GenerationPriceCalculator::actual()` sets the token columns, `rates`, `provider_cost_nanos` and `price_nanos`.
-   - Take `started_at` and `completed_at` from the snapshot, never `now()`.
+    - Require `usage` and `rates`, else throw (E44).
+    - `GenerationPriceCalculator::priceFor()` sets the token columns, `rates`, `provider_cost_nanos` and `price_nanos`.
+    - Take `started_at` and `completed_at` from the snapshot, never `now()`.
 5. → `failed`: costs 0, plus `error_code` and `error_message` from the snapshot.
 6. Mark in code where M07 adds the balance debit (lock order: generation, then user).
 
@@ -20,16 +20,16 @@ Complete `ApplyGenerationSnapshot::handle(Generation, GenerationSnapshot, string
 
 `tests/Feature/Generations/ApplyGenerationSnapshotTest.php`
 
-| Edge | Test | Asserts |
-|---|---|---|
-| P1 | `test_success_records_exact_provider_cost_and_price` | Docs usage sample → 305,510,000 and 381,887,500 nanos. |
-| E36 (P1) | `test_late_processing_does_not_undo_success` | Stays `succeeded`. Money unchanged. |
-| E37 (P1) | `test_late_processing_does_not_undo_failure` | Stays `failed`, $0. |
-| E38 | `test_second_success_snapshot_does_not_charge_again` | Money fields unchanged. |
-| E51 (P1) | `test_failed_generation_costs_nothing` | `price_nanos = 0`, error stored. |
-| E09 | `test_charge_uses_generation_rates_not_price_list` | Changed rates are used. |
-| E44 | `test_success_without_usage_throws` | Exception. Nothing written. |
-| E50 | `test_provider_truth_replaces_local_give_up` | Local `failed` with null id → `succeeded` and charged. |
+| Edge     | Test                                                 | Asserts                                                |
+| -------- | ---------------------------------------------------- | ------------------------------------------------------ |
+| P1       | `test_success_records_exact_provider_cost_and_price` | Docs usage sample → 305,510,000 and 381,887,500 nanos. |
+| E36 (P1) | `test_late_processing_does_not_undo_success`         | Stays `succeeded`. Money unchanged.                    |
+| E37 (P1) | `test_late_processing_does_not_undo_failure`         | Stays `failed`, $0.                                    |
+| E38      | `test_second_success_snapshot_does_not_charge_again` | Money fields unchanged.                                |
+| E51 (P1) | `test_failed_generation_costs_nothing`               | `price_nanos = 0`, error stored.                       |
+| E09      | `test_charge_uses_generation_rates_not_price_list`   | Changed rates are used.                                |
+| E44      | `test_success_without_usage_throws`                  | Exception. Nothing written.                            |
+| E50      | `test_provider_truth_replaces_local_give_up`         | Local `failed` with null id → `succeeded` and charged. |
 
 ## Todo
 
@@ -40,6 +40,6 @@ Complete `ApplyGenerationSnapshot::handle(Generation, GenerationSnapshot, string
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| State tests | Pending | |
+| Check       | Status  | Evidence |
+| ----------- | ------- | -------- |
+| State tests | Pending |          |

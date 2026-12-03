@@ -40,10 +40,10 @@ Integrate a simulated AI image provider (Pixelforge), charge users accurately fo
 - **Correctness before polish.** A small app that records every cost exactly beats a bigger, wrong one.
 - AI tools are allowed. The candidate must walk through and extend every line live in the technical interview.
 - Criteria:
-  - **Correct money**: every generation at exactly the right cost, never twice, failed generations free.
-  - **Robustness**: limits, overloads, failures, duplicate and out-of-order webhooks.
-  - **Product sense and UX**: clear about costs, what is happening and what went wrong.
-  - **Code quality**: readable and easy to change.
+    - **Correct money**: every generation at exactly the right cost, never twice, failed generations free.
+    - **Robustness**: limits, overloads, failures, duplicate and out-of-order webhooks.
+    - **Product sense and UX**: clear about costs, what is happening and what went wrong.
+    - **Code quality**: readable and easy to change.
 - Some details are deliberately open. Make reasonable decisions and explain them in the interview ([OPEN_DECISIONS](../OPEN_DECISIONS.md)).
 
 ## What the brief leaves open

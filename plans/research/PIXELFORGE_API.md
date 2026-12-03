@@ -14,18 +14,18 @@ Source: <https://pixelforge.promptedit.dev/docs>, read on 2026-12-03. This is a 
 
 Shape: `{"error": {"type", "code", "message", "param", "errors"}}`.
 
-| Code | Type | HTTP | Notes |
-|---|---|---|---|
-| `invalid_api_key` | authentication_error | 401 | Missing or invalid key. |
-| `validation_failed` | invalid_request_error | 422 | Unknown parameters are rejected, not ignored. `param` and per-field `errors`. |
-| `content_policy_violation` | invalid_request_error | 400 | Nothing created or billed. |
-| `not_found` | invalid_request_error | 404 | Also for other accounts' resources. |
-| `idempotency_key_reused` | idempotency_error | 409 | Same key, different parameters. |
-| `rate_limit_exceeded` | rate_limit_error | 429 | 60 requests/minute. `Retry-After` seconds. |
-| `concurrency_limit_exceeded` | rate_limit_error | 429 | 3 generations queued or processing. `Retry-After: 5`. |
-| `daily_limit_exceeded` | rate_limit_error | 429 | 500 generations per UTC day. |
-| `overloaded` | api_error | 503 | `Retry-After: 2`. Nothing created. Retry, ideally with `Idempotency-Key`. |
-| `date_range_too_long` | invalid_request_error | 422 | Usage range over 92 days. |
+| Code                         | Type                  | HTTP | Notes                                                                         |
+| ---------------------------- | --------------------- | ---- | ----------------------------------------------------------------------------- |
+| `invalid_api_key`            | authentication_error  | 401  | Missing or invalid key.                                                       |
+| `validation_failed`          | invalid_request_error | 422  | Unknown parameters are rejected, not ignored. `param` and per-field `errors`. |
+| `content_policy_violation`   | invalid_request_error | 400  | Nothing created or billed.                                                    |
+| `not_found`                  | invalid_request_error | 404  | Also for other accounts' resources.                                           |
+| `idempotency_key_reused`     | idempotency_error     | 409  | Same key, different parameters.                                               |
+| `rate_limit_exceeded`        | rate_limit_error      | 429  | 60 requests/minute. `Retry-After` seconds.                                    |
+| `concurrency_limit_exceeded` | rate_limit_error      | 429  | 3 generations queued or processing. `Retry-After: 5`.                         |
+| `daily_limit_exceeded`       | rate_limit_error      | 429  | 500 generations per UTC day.                                                  |
+| `overloaded`                 | api_error             | 503  | `Retry-After: 2`. Nothing created. Retry, ideally with `Idempotency-Key`.     |
+| `date_range_too_long`        | invalid_request_error | 422  | Usage range over 92 days.                                                     |
 
 Rejected requests create nothing and cost nothing. Respect `Retry-After`, cap retries with growing back-off and give up after a few attempts. Every retry counts toward the per-minute limit. Authenticated responses carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`.
 
@@ -41,13 +41,13 @@ Header `Idempotency-Key` (unique string, up to 255 characters).
 
 `POST /v1/generations` → 202 with the generation in status `queued`.
 
-| Parameter | Rules |
-|---|---|
-| `prompt` | Required string, max 4,000 characters. |
-| `size` | `1024x1024` (default), `1536x1024`, `1024x1536`. |
-| `quality` | `low`, `medium` (default), `high`. |
-| `reference_images` | Optional array of http(s) URLs, max 4. Not downloaded by Pixelforge. Each is billed as 765 input image tokens. |
-| `metadata` | Optional object, up to 20 string keys, values up to 500 characters. Returned on the generation and in every webhook. |
+| Parameter          | Rules                                                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `prompt`           | Required string, max 4,000 characters.                                                                               |
+| `size`             | `1024x1024` (default), `1536x1024`, `1024x1536`.                                                                     |
+| `quality`          | `low`, `medium` (default), `high`.                                                                                   |
+| `reference_images` | Optional array of http(s) URLs, max 4. Not downloaded by Pixelforge. Each is billed as 765 input image tokens.       |
+| `metadata`         | Optional object, up to 20 string keys, values up to 500 characters. Returned on the generation and in every webhook. |
 
 Any other parameter → 422.
 
@@ -69,12 +69,12 @@ Failure codes: `generation_failed` (model could not produce an image) and `inter
 
 The API never returns a price. Compute it from `usage` × `rates`. Only succeeded generations are billed, at the rates fixed at creation.
 
-| Token type | USD per 1M tokens |
-|---|---|
-| Input text | 5.00 |
-| Input image | 10.00 |
-| Output | 40.00 |
-| Reasoning | 12.50 |
+| Token type  | USD per 1M tokens |
+| ----------- | ----------------- |
+| Input text  | 5.00              |
+| Input image | 10.00             |
+| Output      | 40.00             |
+| Reasoning   | 12.50             |
 
 `GET /v1/pricing` (no auth) returns `{object: "pricing", currency: "usd", unit: "per_1m_tokens", rates, tokens}`. The `tokens` block contains `characters_per_text_token: 4`, `text_token_variance: 0.15`, `per_reference_image: 765`, the output table and the reasoning ranges.
 
@@ -85,22 +85,22 @@ Token counting:
 - **Output** (exact):
 
 | Quality | 1024x1024 | 1536x1024 | 1024x1536 |
-|---|---|---|---|
-| low | 280 | 420 | 420 |
-| medium | 1,100 | 1,650 | 1,650 |
-| high | 4,300 | 6,450 | 6,450 |
+| ------- | --------- | --------- | --------- |
+| low     | 280       | 420       | 420       |
+| medium  | 1,100     | 1,650     | 1,650     |
+| high    | 4,300     | 6,450     | 6,450     |
 
 - **Reasoning**: varies within the quality range, known only after completion. low 0–500, medium 200–2,000, high 1,000–8,000.
 
 Worked example from the docs, the **maximum** provider cost for high, 1536x1024, a 400-character prompt and 2 reference images:
 
-| Line | Tokens | Cost (USD) |
-|---|---|---|
-| Input text (max: ceil(100 × 1.15)) | 115 | 0.000575000 |
-| Input image | 1,530 | 0.015300000 |
-| Output | 6,450 | 0.258000000 |
-| Reasoning (max) | 8,000 | 0.100000000 |
-| **Total** | | **0.373875000** |
+| Line                               | Tokens | Cost (USD)      |
+| ---------------------------------- | ------ | --------------- |
+| Input text (max: ceil(100 × 1.15)) | 115    | 0.000575000     |
+| Input image                        | 1,530  | 0.015300000     |
+| Output                             | 6,450  | 0.258000000     |
+| Reasoning (max)                    | 8,000  | 0.100000000     |
+| **Total**                          |        | **0.373875000** |
 
 With the 25% markup the user's maximum is 0.46734375 USD. Costs are exact. A token at $1 per 1M costs exactly $0.000001. **Never round. Use integers or decimals, never floats.**
 
@@ -140,13 +140,13 @@ Other limits: `daily_limit_exceeded` documents **no `Retry-After`**, so treat it
 
 Case-insensitive, anywhere in the prompt, and still counted as text tokens.
 
-| Keyword | Effect |
-|---|---|
-| `[blocked]` | 400 `content_policy_violation` at submission. Nothing created or billed. |
-| `[overloaded]` | 503 `overloaded` at submission. Nothing created or billed. |
-| `[fail]` | Accepted, then fails while processing (`generation.failed`). Not billed. |
-| `[succeed]` | Accepted and never fails at random. |
-| `[slow]` | 60–90 seconds of processing instead of 5–30. |
-| `[duplicate]` | Every webhook event for that generation is delivered twice. |
+| Keyword        | Effect                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| `[blocked]`    | 400 `content_policy_violation` at submission. Nothing created or billed. |
+| `[overloaded]` | 503 `overloaded` at submission. Nothing created or billed.               |
+| `[fail]`       | Accepted, then fails while processing (`generation.failed`). Not billed. |
+| `[succeed]`    | Accepted and never fails at random.                                      |
+| `[slow]`       | 60–90 seconds of processing instead of 5–30.                             |
+| `[duplicate]`  | Every webhook event for that generation is delivered twice.              |
 
 Without keywords, Pixelforge randomly fails a small share of generations, randomly rejects a small share of creates with 503 and sometimes delivers webhook events twice.

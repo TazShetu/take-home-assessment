@@ -16,9 +16,9 @@
 
 ## Tests
 
-| Edge | Test | Asserts |
-|---|---|---|
-| E77 | `RegistrationTest::test_new_users_can_register` (updated) | A new user is authenticated and redirected into the app without verification. |
+| Edge | Test                                                      | Asserts                                                                       |
+| ---- | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| E77  | `RegistrationTest::test_new_users_can_register` (updated) | A new user is authenticated and redirected into the app without verification. |
 
 ## Acceptance
 
@@ -26,14 +26,17 @@
 
 ## Todo
 
-- [ ] Commit baseline
-- [ ] D06 change + tests
-- [ ] Keys, `.env`, `config/pixelforge.php`
-- [ ] Tunnel + webhook URL
-- [ ] CI green, commit
+- [x] Commit baseline (`903eae7`)
+- [x] D06 change + tests
+- [x] `.env.example` keys, `config/pixelforge.php` (the owner fills `.env`)
+- [x] Tunnel: dropped ([D30](../OPEN_DECISIONS.md#d30--local-webhook-tunnel))
+- [x] Pest installed ([D26](../OPEN_DECISIONS.md#d26--test-framework))
+- [ ] Boost `record-rule` R1–R12: blocked, Boost MCP tools are not loaded in this session
+- [x] CI green (no commit: commits wait for the owner)
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Baseline, keys, tunnel, CI | Pending | |
+| Check                            | Status  | Evidence                                                                                                                 |
+| -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| D06 + config + CI                | Passed  | 2026-12-03, local. `composer ci:check` green: Pint, PHPStan 0 errors, `vp check`, `vue-tsc`, Pest 79 passed / 3 skipped. |
+| Pixelforge account and local key | Pending | The owner adds `PIXELFORGE_API_KEY` to `.env`.                                                                           |

@@ -8,11 +8,11 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 **Completion evidence** P1 job tests pass. A local `[succeed]` prompt reaches `queued` with a `gen_` id.
 
-| Submodule | Focus | Time box |
-|---|---|---|
-| [M02-S01](../submodules/M02-S01-generation-data-model.md) | Generation data model | 10 min |
-| [M02-S02](../submodules/M02-S02-generate-page-and-live-estimate.md) | Generate page and live estimate | 25 min |
-| [M02-S03](../submodules/M02-S03-submission-job-and-provider-limits.md) | Submission job and provider limits | 20 min |
+| Submodule                                                              | Focus                              | Time box |
+| ---------------------------------------------------------------------- | ---------------------------------- | -------- |
+| [M02-S01](../submodules/M02-S01-generation-data-model.md)              | Generation data model              | 10 min   |
+| [M02-S02](../submodules/M02-S02-generate-page-and-live-estimate.md)    | Generate page and live estimate    | 25 min   |
+| [M02-S03](../submodules/M02-S03-submission-job-and-provider-limits.md) | Submission job and provider limits | 20 min   |
 
 ## Module close checks
 
@@ -23,6 +23,6 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Module close checks | Pending | |
+| Check               | Status  | Evidence |
+| ------------------- | ------- | -------- |
+| Module close checks | Pending |          |

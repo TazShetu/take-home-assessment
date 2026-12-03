@@ -13,14 +13,14 @@
 
 `tests/Feature/Credits/BalanceChargingTest.php`
 
-| Edge | Test | Asserts |
-|---|---|---|
-| E69 (P1) | `test_generation_is_blocked_when_maximum_exceeds_available_credit` | Validation error. No row. No job. |
-| E75 (P1) | `test_duplicate_success_debits_once` | Two success snapshots → one ledger row. |
-| E68 | `test_success_debits_exact_price_and_releases_reservation` | Balance − price. Available restored. |
-| E70 | `test_in_flight_reservations_reduce_available_credit` | A second create is blocked while the first is in flight. |
-| E71 | `test_failure_costs_nothing_and_releases_reservation` | Balance unchanged. |
-| E74 | `test_charge_above_maximum_is_taken_and_logged` | Negative balance allowed, warning logged. |
+| Edge     | Test                                                               | Asserts                                                  |
+| -------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
+| E69 (P1) | `test_generation_is_blocked_when_maximum_exceeds_available_credit` | Validation error. No row. No job.                        |
+| E75 (P1) | `test_duplicate_success_debits_once`                               | Two success snapshots → one ledger row.                  |
+| E68      | `test_success_debits_exact_price_and_releases_reservation`         | Balance − price. Available restored.                     |
+| E70      | `test_in_flight_reservations_reduce_available_credit`              | A second create is blocked while the first is in flight. |
+| E71      | `test_failure_costs_nothing_and_releases_reservation`              | Balance unchanged.                                       |
+| E74      | `test_charge_above_maximum_is_taken_and_logged`                    | Negative balance allowed, warning logged.                |
 
 ## Todo
 
@@ -31,6 +31,6 @@
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Balance tests and deployed check | Pending | |
+| Check                            | Status  | Evidence |
+| -------------------------------- | ------- | -------- |
+| Balance tests and deployed check | Pending |          |

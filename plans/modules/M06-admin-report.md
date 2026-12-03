@@ -8,10 +8,10 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 **Completion evidence** Report tests pass. Every day shows ✓ on the deployed app.
 
-| Submodule | Focus | Time box |
-|---|---|---|
-| [M06-S01](../submodules/M06-S01-admin-access-and-daily-report.md) | Admin access and daily report | 25 min |
-| [M06-S02](../submodules/M06-S02-usage-reconciliation-with-pixelforge.md) | Usage reconciliation with Pixelforge | 15 min |
+| Submodule                                                                | Focus                                | Time box |
+| ------------------------------------------------------------------------ | ------------------------------------ | -------- |
+| [M06-S01](../submodules/M06-S01-admin-access-and-daily-report.md)        | Admin access and daily report        | 25 min   |
+| [M06-S02](../submodules/M06-S02-usage-reconciliation-with-pixelforge.md) | Usage reconciliation with Pixelforge | 15 min   |
 
 ## Module close checks
 
@@ -22,6 +22,6 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Module close checks | Pending | |
+| Check               | Status  | Evidence |
+| ------------------- | ------- | -------- |
+| Module close checks | Pending |          |

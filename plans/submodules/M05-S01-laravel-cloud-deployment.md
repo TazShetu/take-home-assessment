@@ -12,10 +12,10 @@
 
 ## Tests
 
-| Edge | Check | Asserts |
-|---|---|---|
-| E77 | Live | Fresh registration reaches Generate. |
-| E80 | Live | Worker and scheduler running: the generation completes, and reconcile shows in the scheduler log. |
+| Edge | Check | Asserts                                                                                           |
+| ---- | ----- | ------------------------------------------------------------------------------------------------- |
+| E77  | Live  | Fresh registration reaches Generate.                                                              |
+| E80  | Live  | Worker and scheduler running: the generation completes, and reconcile shows in the scheduler log. |
 
 ## Todo
 
@@ -26,6 +26,6 @@
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Deploy and smoke test | Pending | |
+| Check                 | Status  | Evidence |
+| --------------------- | ------- | -------- |
+| Deploy and smoke test | Pending |          |

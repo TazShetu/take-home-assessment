@@ -6,17 +6,17 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 
 ## Needs owner answer
 
-| ID | Question | Recommendation | Needed before |
-|---|---|---|---|
-| [D06](#d06--email-verification-on-the-deployed-app) | Turn off email verification so reviewers can register on the deployed app? | Yes, turn it off | M01-S01 |
-| [D15](#d15--admin-access) | How do reviewers reach the admin report? | Seeded reviewer admin account, password shared in the application form only | M06-S01 |
-| [D17](#d17--starting-balance) | Starting balance for new users? | $1.00 signup credit | M07-S01 |
-| [D21](#d21--hosting) | Do you have a Laravel Cloud account (and GitHub repo name)? | Laravel Cloud, public repo | M05-S01 |
-| [D22](#d22--publishing-the-plans-folder) | Commit `plans/` to the public repo? | Keep it local; README carries the decisions | M05-S03 |
+| ID                                       | Question                                                    | Recommendation                                                              | Needed before |
+| ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
+| [D15](#d15--admin-access)                | How do reviewers reach the admin report?                    | Seeded reviewer admin account, password shared in the application form only | M06-S01       |
+| [D17](#d17--starting-balance)            | Starting balance for new users?                             | $1.00 signup credit                                                         | M07-S01       |
+| [D21](#d21--hosting)                     | Do you have a Laravel Cloud account (and GitHub repo name)? | Laravel Cloud, public repo                                                  | M05-S01       |
+| [D22](#d22--publishing-the-plans-folder) | Commit `plans/` to the public repo?                         | Keep it local; README carries the decisions                                 | M05-S03       |
 
 ## Owner confirmations
 
 - **2026-12-03.** The owner chose to build **both stretch goals** (admin report and balances) after the required scope is deployed.
+- **2026-12-03.** D06: email verification is **off**. D26: install **Pest** (it runs the existing PHPUnit classes; new tests keep the PHPUnit style). D30: **no local tunnel**, because the brief only suggests one; webhooks are proven by signed feature tests and live on the deployed app. Keys go into `.env` by the owner, never into chat.
 - **2026-12-03.** The owner asked for readable code over short or clever code, todo lists for multi-step tasks and parallel subagents (Sonnet, high effort) where useful.
 
 ## Money
@@ -62,7 +62,7 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 
 ### D06 — Email verification on the deployed app
 
-**Needs owner.** The kit's `User` implements `MustVerifyEmail` and Fortify's `emailVerification` feature is on, while mail goes to the log. Reviewers who register on the deployed app would be stuck at "verify your email".
+**Recorded (owner, 2026-12-03): off.** Done in M01-S01. The kit's `User` implemented `MustVerifyEmail` and Fortify's `emailVerification` feature is on, while mail goes to the log. Reviewers who register on the deployed app would be stuck at "verify your email".
 
 - Recommendation: remove `MustVerifyEmail` from `User` and the Fortify feature. Update the kit's email verification tests (delete them or replace them with one test showing a new user reaches the app). Mention it in the README.
 - Alternative: configure a real mail provider on Laravel Cloud (Resend, Postmark). This costs setup time and adds a failure point unrelated to the brief.
@@ -84,12 +84,12 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 
 **Proposed.**
 
-| Situation | Policy |
-|---|---|
+| Situation                                                                         | Policy                                                                                              |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | 503 `overloaded`, 429 `rate_limit_exceeded`, other 5xx, timeout, connection error | Wait `max(Retry-After, back-off)` with back-off 2, 5, 10, 20, 40 seconds. Give up after 6 attempts. |
-| 429 `concurrency_limit_exceeded` | Wait `Retry-After` (5 s). Keep waiting for up to 15 minutes from creation. |
-| 429 `daily_limit_exceeded` | Fail now. It resets at 00:00 UTC. |
-| 400, 401, 409, 422 | Fail now. Never retry. |
+| 429 `concurrency_limit_exceeded`                                                  | Wait `Retry-After` (5 s). Keep waiting for up to 15 minutes from creation.                          |
+| 429 `daily_limit_exceeded`                                                        | Fail now. It resets at 00:00 UTC.                                                                   |
+| 400, 401, 409, 422                                                                | Fail now. Never retry.                                                                              |
 
 Every retry reuses the same `Idempotency-Key`, so a retry after an ambiguous timeout cannot create a second generation.
 
@@ -184,4 +184,8 @@ Every retry reuses the same `Idempotency-Key`, so a retry after an ambiguous tim
 
 ### D26 — Test framework
 
-**Recorded.** The kit uses PHPUnit 12 with `test_snake_case` methods. Keep PHPUnit. Pest (and the `pest-plugin-agent` skill) is not installed, and switching would churn the kit's tests for no assessment benefit.
+**Recorded (owner, 2026-12-03).** Install Pest 4 as the runner: `vendor/bin/pest --parallel --processes=12 --compact`. Pest runs the kit's PHPUnit classes unchanged, and new tests keep the same class style (`test_snake_case` methods) so the suite reads one way. The `--tia` flag from the owner's checklist does not exist in Pest 4.7, so it is left out.
+
+### D30 — Local webhook tunnel
+
+**Recorded (owner, 2026-12-03).** No tunnel. The brief lists a tunnel as a tip, not a requirement. Webhook handling is proven by signed feature tests locally and by live deliveries to the deployed app (M05-S02). Locally, the poll fallback (M03-S03) keeps statuses moving.

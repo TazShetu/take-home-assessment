@@ -11,12 +11,12 @@
 
 ## Tests
 
-| Edge | Test | Asserts |
-|---|---|---|
-| E61 (P1) | `UsageReportTest::test_days_match_pixelforge_usage` | Faked usage equal → `matches` true. |
-| E62 (P1) | `UsageReportTest::test_mismatch_is_flagged_with_difference` | Extra Pixelforge cost → false, with the exact difference. |
-| E65 | `UsageReportTest::test_report_works_when_usage_is_unavailable` | 503 → local numbers plus a notice. |
-| E61 | Live (deployed) | Every day ✓. |
+| Edge     | Test                                                           | Asserts                                                   |
+| -------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+| E61 (P1) | `UsageReportTest::test_days_match_pixelforge_usage`            | Faked usage equal → `matches` true.                       |
+| E62 (P1) | `UsageReportTest::test_mismatch_is_flagged_with_difference`    | Extra Pixelforge cost → false, with the exact difference. |
+| E65      | `UsageReportTest::test_report_works_when_usage_is_unavailable` | 503 → local numbers plus a notice.                        |
+| E61      | Live (deployed)                                                | Every day ✓.                                              |
 
 ## Todo
 
@@ -26,6 +26,6 @@
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Reconciliation tests and live match | Pending | |
+| Check                               | Status  | Evidence |
+| ----------------------------------- | ------- | -------- |
+| Reconciliation tests and live match | Pending |          |

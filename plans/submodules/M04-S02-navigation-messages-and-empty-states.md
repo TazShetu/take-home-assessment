@@ -11,10 +11,10 @@
 
 ## Tests
 
-| Edge | Test | Asserts |
-|---|---|---|
-| E57 | `GenerationHistoryTest::test_empty_history_renders` | Page renders with zero items. |
-| — | `GenerationFailureTest::test_every_failure_message_says_not_charged` | All cases end with the sentence. |
+| Edge | Test                                                                 | Asserts                          |
+| ---- | -------------------------------------------------------------------- | -------------------------------- |
+| E57  | `GenerationHistoryTest::test_empty_history_renders`                  | Page renders with zero items.    |
+| —    | `GenerationFailureTest::test_every_failure_message_says_not_charged` | All cases end with the sentence. |
 
 ## Todo
 
@@ -24,6 +24,6 @@
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Navigation and messages | Pending | |
+| Check                   | Status  | Evidence |
+| ----------------------- | ------- | -------- |
+| Navigation and messages | Pending |          |

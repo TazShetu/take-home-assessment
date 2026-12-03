@@ -8,10 +8,10 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 **Completion evidence** Balance tests pass. A deployed run buys credits, generates and shows the exact debit.
 
-| Submodule | Focus | Time box |
-|---|---|---|
-| [M07-S01](../submodules/M07-S01-ledger-and-buy-credits.md) | Ledger, signup credit and buy credits | 25 min |
-| [M07-S02](../submodules/M07-S02-affordability-and-balance-charging.md) | Affordability check and balance charging | 25 min |
+| Submodule                                                              | Focus                                    | Time box |
+| ---------------------------------------------------------------------- | ---------------------------------------- | -------- |
+| [M07-S01](../submodules/M07-S01-ledger-and-buy-credits.md)             | Ledger, signup credit and buy credits    | 25 min   |
+| [M07-S02](../submodules/M07-S02-affordability-and-balance-charging.md) | Affordability check and balance charging | 25 min   |
 
 ## Module close checks
 
@@ -22,6 +22,6 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Module close checks | Pending | |
+| Check               | Status  | Evidence |
+| ------------------- | ------- | -------- |
+| Module close checks | Pending |          |

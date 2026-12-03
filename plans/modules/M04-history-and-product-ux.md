@@ -8,9 +8,9 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 **Completion evidence** History tests pass. A manual run shows live status changes and clear failure messages.
 
-| Submodule | Focus | Time box |
-|---|---|---|
-| [M04-S01](../submodules/M04-S01-history-and-live-status.md) | History and live status | 20 min |
+| Submodule                                                                | Focus                                 | Time box                  |
+| ------------------------------------------------------------------------ | ------------------------------------- | ------------------------- |
+| [M04-S01](../submodules/M04-S01-history-and-live-status.md)              | History and live status               | 20 min                    |
 | [M04-S02](../submodules/M04-S02-navigation-messages-and-empty-states.md) | Navigation, messages and empty states | 5 min (cut first if late) |
 
 ## Module close checks
@@ -22,6 +22,6 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 ## Evidence
 
-| Check | Status | Evidence |
-|---|---|---|
-| Module close checks | Pending | |
+| Check               | Status  | Evidence |
+| ------------------- | ------- | -------- |
+| Module close checks | Pending |          |
