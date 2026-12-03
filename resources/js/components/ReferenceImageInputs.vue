@@ -42,12 +42,12 @@ function errorFor(position: number): string | undefined {
 </script>
 
 <template>
-    <div class="grid gap-2">
-        <span class="text-sm font-medium">
+    <fieldset class="grid gap-2">
+        <legend class="mb-2 text-sm font-medium">
             Reference images
             <span class="font-normal text-muted-foreground">(optional)</span>
-        </span>
-        <p class="text-sm text-muted-foreground">
+        </legend>
+        <p id="reference-images-help" class="text-sm text-muted-foreground">
             Links to images that guide the result. Each one adds 765 input
             tokens to the price.
         </p>
@@ -60,6 +60,7 @@ function errorFor(position: number): string | undefined {
                     name="reference_images[]"
                     :placeholder="EXAMPLE_URL"
                     :aria-label="label(position)"
+                    aria-describedby="reference-images-help"
                     :aria-invalid="errorFor(position) ? true : undefined"
                     @update:model-value="(value) => update(position, value)"
                 />
@@ -88,5 +89,5 @@ function errorFor(position: number): string | undefined {
             <ImagePlus />
             Add reference image
         </Button>
-    </div>
+    </fieldset>
 </template>

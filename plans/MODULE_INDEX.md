@@ -50,7 +50,7 @@ M01 to M04 are built and committed. M06 and M07 are built and uncommitted (commi
 | [M07-S01](submodules/M07-S01-ledger-and-buy-credits.md)               | Ledger, signup credit and buy credits     | M06, D17 answer     | Built    |
 | [M07-S02](submodules/M07-S02-affordability-and-balance-charging.md)   | Affordability check and balance charging  | M07-S01             | Built    |
 | [M08-S01](submodules/M08-S01-stored-image-copies.md)                  | Stored image copies                       | M07                 | Optional |
-| [M08-S02](submodules/M08-S02-accessibility-and-visual-polish.md)      | Accessibility and visual polish           | M07                 | Optional |
+| [M08-S02](submodules/M08-S02-accessibility-and-visual-polish.md)      | Accessibility and visual polish           | M07                 | Built    |
 
 ## Brief traceability
 

@@ -8,6 +8,7 @@ import MoneyAmount from '@/components/MoneyAmount.vue';
 import ReferenceImageInputs from '@/components/ReferenceImageInputs.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { create, estimate, store } from '@/routes/generations';
 import type { EstimateRequest, PriceEstimate, SelectOption } from '@/types';
 
@@ -77,6 +78,22 @@ const estimateRequest = useHttp<EstimateRequest, PriceEstimate>({
 const estimateFailed = ref(false);
 const currentEstimate = computed(() =>
     hasPrompt.value ? estimateRequest.response : null,
+);
+
+// From the first character until the first price arrives, including the
+// short pause before the request starts. Not after an error, which shows
+// instead.
+const isWaitingForFirstEstimate = computed(
+    () =>
+        hasPrompt.value &&
+        currentEstimate.value === null &&
+        !estimateFailed.value &&
+        !estimateRequest.hasErrors,
+);
+
+// The price on screen belongs to the previous prompt until the new one lands.
+const isRefreshingEstimate = computed(
+    () => currentEstimate.value !== null && estimateRequest.processing,
 );
 
 const page = usePage();
@@ -171,12 +188,14 @@ function tokenRange(tokens: number, maxTokens: number): string {
                         rows="6"
                         required
                         placeholder="A lighthouse on a cliff at sunset, painted in oils"
+                        aria-describedby="prompt-length"
                         :aria-invalid="errors.prompt ? true : undefined"
                         class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40"
                     ></textarea>
                     <div class="flex items-start justify-between gap-4">
                         <InputError :message="errors.prompt" />
                         <span
+                            id="prompt-length"
                             class="ml-auto text-xs text-muted-foreground tabular-nums"
                             :class="{
                                 'text-destructive':
@@ -185,6 +204,7 @@ function tokenRange(tokens: number, maxTokens: number): string {
                         >
                             {{ promptLength.toLocaleString() }} /
                             {{ maxPromptLength.toLocaleString() }}
+                            <span class="sr-only">characters</span>
                         </span>
                     </div>
                 </div>
@@ -252,11 +272,17 @@ function tokenRange(tokens: number, maxTokens: number): string {
                         </Button>
                         <span
                             v-if="currentEstimate"
-                            class="text-sm text-muted-foreground"
+                            class="text-sm text-muted-foreground transition-opacity"
+                            :class="{ 'opacity-60': isRefreshingEstimate }"
                         >
                             About {{ currentEstimate.typical.display }}, at most
                             {{ currentEstimate.maximum.display }}
                         </span>
+                        <Skeleton
+                            v-else-if="isWaitingForFirstEstimate"
+                            class="h-4 w-44"
+                            aria-hidden="true"
+                        />
                     </div>
 
                     <p
@@ -291,55 +317,83 @@ function tokenRange(tokens: number, maxTokens: number): string {
 
             <aside
                 class="flex h-fit flex-col gap-4 rounded-xl border border-sidebar-border/70 p-4 lg:sticky lg:top-4 dark:border-sidebar-border"
-                aria-live="polite"
             >
                 <div>
                     <h2 class="text-sm font-medium text-muted-foreground">
                         Price
                     </h2>
 
-                    <p v-if="!hasPrompt" class="mt-2 text-sm">
-                        Write a prompt to see the price.
-                    </p>
-
-                    <template v-else-if="currentEstimate">
-                        <p
-                            class="mt-1 text-2xl font-semibold tabular-nums"
-                            :title="`${currentEstimate.typical.usd} USD`"
-                        >
-                            About {{ currentEstimate.typical.display }}
-                        </p>
-                        <p
-                            class="text-sm text-muted-foreground tabular-nums"
-                            :title="`${currentEstimate.maximum.usd} USD`"
-                        >
-                            At most {{ currentEstimate.maximum.display }}
-                        </p>
-                    </template>
-
-                    <p
-                        v-else-if="estimateRequest.processing"
-                        class="mt-2 text-sm text-muted-foreground"
+                    <!--
+                        Only the price is read aloud when it changes, not the whole panel.
+                        aria-busy holds the announcement until the newest price arrives.
+                    -->
+                    <div
+                        aria-live="polite"
+                        aria-atomic="true"
+                        :aria-busy="estimateRequest.processing"
                     >
-                        Working out the price…
-                    </p>
+                        <p v-if="!hasPrompt" class="mt-2 text-sm">
+                            Write a prompt to see the price.
+                        </p>
 
-                    <InputError
-                        v-if="hasPrompt"
-                        class="mt-2"
-                        :message="estimateRequest.errors.prompt"
-                    />
-                    <p
-                        v-if="hasPrompt && estimateFailed"
-                        class="mt-2 text-sm text-destructive"
-                    >
-                        We couldn't update the price. Keep typing to try again.
-                    </p>
+                        <div
+                            v-else-if="currentEstimate"
+                            class="transition-opacity"
+                            :class="{ 'opacity-60': isRefreshingEstimate }"
+                        >
+                            <p
+                                class="mt-1 text-2xl font-semibold tabular-nums"
+                                :title="`${currentEstimate.typical.usd} USD`"
+                            >
+                                About {{ currentEstimate.typical.display }}
+                            </p>
+                            <p
+                                class="text-sm text-muted-foreground tabular-nums"
+                                :title="`${currentEstimate.maximum.usd} USD`"
+                            >
+                                At most {{ currentEstimate.maximum.display }}
+                            </p>
+                        </div>
+
+                        <div
+                            v-else-if="isWaitingForFirstEstimate"
+                            class="mt-2 grid gap-2"
+                            data-test="estimate-skeleton"
+                        >
+                            <Skeleton class="h-8 w-40" aria-hidden="true" />
+                            <Skeleton class="h-4 w-28" aria-hidden="true" />
+                            <span class="sr-only">Working out the price…</span>
+                        </div>
+
+                        <InputError
+                            v-if="hasPrompt"
+                            class="mt-2"
+                            :message="estimateRequest.errors.prompt"
+                        />
+                        <p
+                            v-if="hasPrompt && estimateFailed"
+                            class="mt-2 text-sm text-destructive"
+                        >
+                            We couldn't update the price. Keep typing to try
+                            again.
+                        </p>
+                    </div>
+                </div>
+
+                <div
+                    v-if="isWaitingForFirstEstimate"
+                    class="grid gap-2"
+                    aria-hidden="true"
+                >
+                    <Skeleton class="h-4 w-full" />
+                    <Skeleton class="h-4 w-full" />
+                    <Skeleton class="h-4 w-3/4" />
                 </div>
 
                 <table
                     v-if="currentEstimate"
-                    class="w-full text-sm tabular-nums"
+                    class="w-full text-sm tabular-nums transition-opacity"
+                    :class="{ 'opacity-60': isRefreshingEstimate }"
                 >
                     <caption class="sr-only">
                         Tokens and rates behind the price
@@ -416,7 +470,7 @@ function tokenRange(tokens: number, maxTokens: number): string {
                     data-test="testing-tips"
                 >
                     <summary
-                        class="w-fit cursor-pointer font-medium select-none"
+                        class="w-fit cursor-pointer rounded-sm font-medium outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     >
                         Testing tips
                     </summary>
@@ -434,7 +488,7 @@ function tokenRange(tokens: number, maxTokens: number): string {
                             <dt>
                                 <button
                                     type="button"
-                                    class="rounded bg-muted px-1.5 py-0.5 font-mono hover:bg-accent"
+                                    class="rounded bg-muted px-1.5 py-0.5 font-mono outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     @click="addKeyword(tip.keyword)"
                                 >
                                     {{ tip.keyword }}

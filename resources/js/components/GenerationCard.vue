@@ -6,6 +6,7 @@ import GenerationStatusBadge from '@/components/GenerationStatusBadge.vue';
 import MoneyAmount from '@/components/MoneyAmount.vue';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime } from '@/lib/dates';
+import { shorten } from '@/lib/text';
 import type { GenerationListItem } from '@/types';
 
 const props = defineProps<{
@@ -14,6 +15,9 @@ const props = defineProps<{
 
 /** Prompts longer than this start collapsed to three lines. */
 const LONG_PROMPT_CHARACTERS = 280;
+
+/** Screen readers read alt text in one go, so long prompts are cut. */
+const ALT_TEXT_PROMPT_CHARACTERS = 150;
 
 const showFullPrompt = ref(false);
 const isLongPrompt = computed(
@@ -36,29 +40,37 @@ watch(
 const referenceImageCount = computed(
     () => props.generation.referenceImages.length,
 );
+
+// Pixelforge's images are drawn from the prompt, so the prompt is the best
+// description of what the image shows.
+const imageAlt = computed(
+    () =>
+        `Image generated from the prompt: ${shorten(props.generation.prompt, ALT_TEXT_PROMPT_CHARACTERS)}`,
+);
 </script>
 
 <template>
     <article
-        class="flex flex-col gap-4 rounded-xl border border-sidebar-border/70 p-4 sm:flex-row dark:border-sidebar-border"
+        class="flex h-full flex-col gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
     >
-        <div
-            class="aspect-square w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-40"
-        >
+        <div class="aspect-square w-full overflow-hidden rounded-lg bg-muted">
+            <!-- The focus outline sits inside the link: the rounded box clips anything outside it. -->
             <a
                 v-if="showImage && generation.imageUrl"
                 :href="generation.imageUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block size-full"
+                class="block size-full rounded-lg focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring"
             >
+                <!-- Contained, not cropped: wide and tall sizes show in full. -->
                 <img
                     :src="generation.imageUrl"
-                    alt="Generated image"
+                    :alt="imageAlt"
                     loading="lazy"
-                    class="size-full object-cover"
+                    class="size-full object-contain"
                     @error="imageFailedToLoad = true"
                 />
+                <span class="sr-only">(opens in a new tab)</span>
             </a>
 
             <div
@@ -66,7 +78,8 @@ const referenceImageCount = computed(
                 class="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-muted-foreground"
             >
                 <template v-if="!generation.isFinished">
-                    <Spinner class="size-5" />
+                    <!-- The text beside it already says what is happening. -->
+                    <Spinner class="size-5" aria-hidden="true" />
                     <span>{{ generation.statusLabel }}…</span>
                 </template>
                 <template v-else-if="generation.imageExpired">
@@ -111,7 +124,7 @@ const referenceImageCount = computed(
             <button
                 v-if="isLongPrompt"
                 type="button"
-                class="w-fit text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                class="w-fit rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 :aria-expanded="showFullPrompt"
                 @click="showFullPrompt = !showFullPrompt"
             >
