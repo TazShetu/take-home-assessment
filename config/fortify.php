@@ -145,7 +145,8 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        Features::emailVerification(),
+        // Email verification is off (decision D06): the deployed demo has no mail
+        // provider, so reviewers must be able to register and generate straight away.
     ],
 
 ];

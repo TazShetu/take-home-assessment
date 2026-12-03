@@ -57,4 +57,18 @@ class RegistrationTest extends TestCase
         $user = User::where('email', 'test@example.com')->first();
         $response->assertRedirect(route('dashboard'));
     }
+
+    public function test_new_users_can_open_the_dashboard_without_verifying_their_email()
+    {
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertNull(User::where('email', 'test@example.com')->value('email_verified_at'));
+
+        $this->get(route('dashboard'))->assertOk();
+    }
 }
