@@ -1,0 +1,338 @@
+<script setup lang="ts">
+import { Form, Head, useHttp } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import ReferenceImageInputs from '@/components/ReferenceImageInputs.vue';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { create, estimate, store } from '@/routes/generations';
+import type { EstimateRequest, PriceEstimate, SelectOption } from '@/types';
+
+const props = defineProps<{
+    sizes: SelectOption[];
+    qualities: SelectOption[];
+    maxPromptLength: number;
+    maxReferenceImages: number;
+}>();
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            {
+                title: 'Generate',
+                href: create(),
+            },
+        ],
+    },
+});
+
+const ESTIMATE_DELAY_MS = 300;
+
+const prompt = ref('');
+const size = ref('1024x1024');
+const quality = ref('medium');
+const referenceImages = ref<string[]>([]);
+
+// Pixelforge counts Unicode characters. JavaScript's `length` counts UTF-16
+// units, so an emoji would count as two; spreading the string counts it once.
+const promptLength = computed(() => [...prompt.value].length);
+const hasPrompt = computed(() => prompt.value.trim() !== '');
+const filledReferenceImageCount = computed(
+    () => referenceImages.value.filter((url) => url.trim() !== '').length,
+);
+
+// The price is always worked out on the server, by the same code that
+// records it, so the page and the database can never disagree.
+const estimateRequest = useHttp<EstimateRequest, PriceEstimate>({
+    prompt: '',
+    size: size.value,
+    quality: quality.value,
+    reference_image_count: 0,
+});
+const estimateFailed = ref(false);
+const currentEstimate = computed(() =>
+    hasPrompt.value ? estimateRequest.response : null,
+);
+
+let estimateTimer: ReturnType<typeof setTimeout> | undefined;
+
+function requestEstimate(): void {
+    estimateRequest.prompt = prompt.value;
+    estimateRequest.size = size.value;
+    estimateRequest.quality = quality.value;
+    estimateRequest.reference_image_count = filledReferenceImageCount.value;
+
+    // Only the newest answer matters, so drop any request still running.
+    estimateRequest.cancel();
+
+    estimateRequest
+        .post(estimate.url(), {
+            onSuccess: () => (estimateFailed.value = false),
+            onHttpException: () => {
+                estimateFailed.value = true;
+            },
+            onNetworkError: () => {
+                estimateFailed.value = true;
+            },
+        })
+        .catch(() => {
+            // Shown through the callbacks above. A cancelled request has
+            // already been replaced by a newer one.
+        });
+}
+
+watch([prompt, size, quality, filledReferenceImageCount], () => {
+    clearTimeout(estimateTimer);
+
+    if (!hasPrompt.value) {
+        estimateRequest.cancel();
+
+        return;
+    }
+
+    estimateTimer = setTimeout(requestEstimate, ESTIMATE_DELAY_MS);
+});
+
+onBeforeUnmount(() => clearTimeout(estimateTimer));
+
+function tokenRange(tokens: number, maxTokens: number): string {
+    return tokens === maxTokens
+        ? tokens.toLocaleString()
+        : `${tokens.toLocaleString()}–${maxTokens.toLocaleString()}`;
+}
+</script>
+
+<template>
+    <Head title="Generate" />
+
+    <div class="flex h-full flex-1 flex-col gap-6 p-4">
+        <Heading
+            title="Generate an image"
+            description="Describe the image you want. You'll see the price before you submit."
+        />
+
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <Form
+                v-bind="store.form()"
+                class="flex flex-col gap-6"
+                v-slot="{ errors, processing }"
+            >
+                <div class="grid gap-2">
+                    <Label for="prompt">Prompt</Label>
+                    <textarea
+                        id="prompt"
+                        v-model="prompt"
+                        name="prompt"
+                        rows="6"
+                        required
+                        placeholder="A lighthouse on a cliff at sunset, painted in oils"
+                        :aria-invalid="errors.prompt ? true : undefined"
+                        class="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40"
+                    ></textarea>
+                    <div class="flex items-start justify-between gap-4">
+                        <InputError :message="errors.prompt" />
+                        <span
+                            class="ml-auto text-xs text-muted-foreground tabular-nums"
+                            :class="{
+                                'text-destructive':
+                                    promptLength > maxPromptLength,
+                            }"
+                        >
+                            {{ promptLength.toLocaleString() }} /
+                            {{ maxPromptLength.toLocaleString() }}
+                        </span>
+                    </div>
+                </div>
+
+                <fieldset class="grid gap-2">
+                    <legend class="mb-2 text-sm font-medium">Size</legend>
+                    <div class="grid gap-2 sm:grid-cols-3">
+                        <label
+                            v-for="option in sizes"
+                            :key="option.value"
+                            class="flex cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 text-sm transition-colors has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                        >
+                            <input
+                                v-model="size"
+                                type="radio"
+                                name="size"
+                                :value="option.value"
+                                class="accent-primary"
+                            />
+                            {{ option.label }}
+                        </label>
+                    </div>
+                    <InputError :message="errors.size" />
+                </fieldset>
+
+                <fieldset class="grid gap-2">
+                    <legend class="mb-2 text-sm font-medium">Quality</legend>
+                    <div class="grid gap-2 sm:grid-cols-3">
+                        <label
+                            v-for="option in qualities"
+                            :key="option.value"
+                            class="flex cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 text-sm transition-colors has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                        >
+                            <input
+                                v-model="quality"
+                                type="radio"
+                                name="quality"
+                                :value="option.value"
+                                class="accent-primary"
+                            />
+                            {{ option.label }}
+                        </label>
+                    </div>
+                    <InputError :message="errors.quality" />
+                </fieldset>
+
+                <ReferenceImageInputs
+                    v-model="referenceImages"
+                    :max="maxReferenceImages"
+                    :errors="errors"
+                />
+
+                <div class="flex items-center gap-4">
+                    <Button
+                        type="submit"
+                        :disabled="processing || !hasPrompt"
+                        data-test="generate-button"
+                    >
+                        Generate
+                    </Button>
+                    <span
+                        v-if="currentEstimate"
+                        class="text-sm text-muted-foreground"
+                    >
+                        About {{ currentEstimate.typical.display }}, at most
+                        {{ currentEstimate.maximum.display }}
+                    </span>
+                </div>
+            </Form>
+
+            <aside
+                class="flex h-fit flex-col gap-4 rounded-xl border border-sidebar-border/70 p-4 lg:sticky lg:top-4 dark:border-sidebar-border"
+                aria-live="polite"
+            >
+                <div>
+                    <h2 class="text-sm font-medium text-muted-foreground">
+                        Price
+                    </h2>
+
+                    <p v-if="!hasPrompt" class="mt-2 text-sm">
+                        Write a prompt to see the price.
+                    </p>
+
+                    <template v-else-if="currentEstimate">
+                        <p
+                            class="mt-1 text-2xl font-semibold tabular-nums"
+                            :title="`${currentEstimate.typical.usd} USD`"
+                        >
+                            About {{ currentEstimate.typical.display }}
+                        </p>
+                        <p
+                            class="text-sm text-muted-foreground tabular-nums"
+                            :title="`${currentEstimate.maximum.usd} USD`"
+                        >
+                            At most {{ currentEstimate.maximum.display }}
+                        </p>
+                    </template>
+
+                    <p
+                        v-else-if="estimateRequest.processing"
+                        class="mt-2 text-sm text-muted-foreground"
+                    >
+                        Working out the price…
+                    </p>
+
+                    <InputError
+                        v-if="hasPrompt"
+                        class="mt-2"
+                        :message="estimateRequest.errors.prompt"
+                    />
+                    <p
+                        v-if="hasPrompt && estimateFailed"
+                        class="mt-2 text-sm text-destructive"
+                    >
+                        We couldn't update the price. Keep typing to try again.
+                    </p>
+                </div>
+
+                <table
+                    v-if="currentEstimate"
+                    class="w-full text-sm tabular-nums"
+                >
+                    <caption class="sr-only">
+                        Tokens and rates behind the price
+                    </caption>
+                    <thead class="text-xs text-muted-foreground">
+                        <tr>
+                            <th scope="col" class="pb-1 text-left font-normal">
+                                Tokens
+                            </th>
+                            <th scope="col" class="pb-1 text-right font-normal">
+                                Count
+                            </th>
+                            <th scope="col" class="pb-1 text-right font-normal">
+                                Per 1M
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="line in currentEstimate.lines"
+                            :key="line.label"
+                        >
+                            <th
+                                scope="row"
+                                class="py-0.5 text-left font-normal"
+                            >
+                                {{ line.label }}
+                            </th>
+                            <td class="py-0.5 text-right">
+                                {{ tokenRange(line.tokens, line.maxTokens) }}
+                            </td>
+                            <td class="py-0.5 text-right text-muted-foreground">
+                                ${{ line.ratePerMillion }}
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="border-t border-sidebar-border/70">
+                        <tr>
+                            <th scope="row" class="pt-2 text-left font-normal">
+                                Pixelforge cost
+                            </th>
+                            <td colspan="2" class="pt-2 text-right">
+                                {{
+                                    currentEstimate.providerCost.typical.display
+                                }}
+                                –
+                                {{
+                                    currentEstimate.providerCost.maximum.display
+                                }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="text-left font-normal">
+                                Our markup
+                            </th>
+                            <td colspan="2" class="text-right">
+                                +{{ currentEstimate.markupPercent }}%
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <p
+                    class="border-t border-sidebar-border/70 pt-4 text-xs text-muted-foreground"
+                >
+                    You pay Pixelforge's cost + 25%. Text and reasoning tokens
+                    are only known once the image is made, so you're charged the
+                    actual cost, and only if the image succeeds. Failed
+                    generations are free.
+                </p>
+            </aside>
+        </div>
+    </div>
+</template>

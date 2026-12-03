@@ -3,10 +3,14 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
     }
 
     /**
@@ -46,5 +51,28 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Configure the rate limiters for generating images.
+     */
+    protected function configureRateLimiting(): void
+    {
+        // Pixelforge's limits (60 requests a minute, 3 at once, 500 a day) are
+        // shared by every user, so no single user may use them all up.
+        RateLimiter::for('generations', fn (Request $request) => Limit::perMinute(10)
+            ->by((string) $request->user()?->id)
+            ->response(function () {
+                Inertia::flash('toast', [
+                    'type' => 'error',
+                    'message' => __('You are generating very quickly. Please wait a minute and try again.'),
+                ]);
+
+                return back();
+            }));
+
+        // The Generate page asks for a fresh estimate as the user types.
+        RateLimiter::for('generation-estimates', fn (Request $request) => Limit::perMinute(120)
+            ->by((string) $request->user()?->id));
     }
 }

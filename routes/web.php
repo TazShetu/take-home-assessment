@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GenerationController;
+use App\Http\Controllers\GenerationEstimateController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +18,19 @@ Route::prefix('{current_team}')
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('generate', [GenerationController::class, 'create'])->name('generations.create');
+    Route::get('generations', [GenerationController::class, 'index'])->name('generations.index');
+
+    Route::post('generations', [GenerationController::class, 'store'])
+        ->middleware('throttle:generations')
+        ->name('generations.store');
+
+    Route::post('generations/estimate', GenerationEstimateController::class)
+        ->middleware('throttle:generation-estimates')
+        ->name('generations.estimate');
 });
 
 require __DIR__.'/settings.php';
