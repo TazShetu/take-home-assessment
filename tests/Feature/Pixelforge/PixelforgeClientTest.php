@@ -49,7 +49,7 @@ class PixelforgeClientTest extends TestCase
                 'prompt' => 'A red fox in the snow',
                 'size' => '1536x1024',
                 'quality' => 'high',
-                'metadata' => ['app_generation_uuid' => 'a1b2c3d4-uuid'],
+                'metadata' => ['app_generation_uuid' => 'a1b2c3d4-uuid', 'app_env' => 'testing'],
                 'reference_images' => ['https://example.com/fox.png'],
             ]);
 

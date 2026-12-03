@@ -33,6 +33,7 @@ class PixelforgeClient
     public function __construct(
         #[Config('pixelforge.base_url')] private string $baseUrl,
         #[Config('pixelforge.api_key')] private ?string $apiKey,
+        #[Config('app.env')] private string $appEnvironment,
     ) {
         //
     }
@@ -44,6 +45,8 @@ class PixelforgeClient
      * same request again (after a timeout, say) returns the generation that
      * already exists instead of creating and billing a second one. It is also
      * sent as metadata, so a webhook can find our row before this call returns.
+     * The environment name only helps tell local and deployed generations apart
+     * in Pixelforge's dashboard.
      *
      * @param  list<string>  $referenceImages
      */
@@ -58,7 +61,10 @@ class PixelforgeClient
             'prompt' => $prompt,
             'size' => $size->value,
             'quality' => $quality->value,
-            'metadata' => ['app_generation_uuid' => $appGenerationUuid],
+            'metadata' => [
+                'app_generation_uuid' => $appGenerationUuid,
+                'app_env' => $this->appEnvironment,
+            ],
         ];
 
         if ($referenceImages !== []) {
