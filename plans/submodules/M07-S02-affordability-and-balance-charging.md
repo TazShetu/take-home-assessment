@@ -24,13 +24,15 @@
 
 ## Todo
 
-- [ ] Affordability check with user lock
-- [ ] Debit + ledger in the snapshot transaction
-- [ ] UI hint + Buy credits button on the error
-- [ ] Tests green, deployed check
+- [x] Affordability check with user lock
+- [x] Debit + ledger in the snapshot transaction
+- [x] UI hint + Buy credits button on the error
+- [x] Tests green
+- [ ] Deployed check
 
 ## Evidence
 
-| Check                            | Status  | Evidence |
-| -------------------------------- | ------- | -------- |
-| Balance tests and deployed check | Pending |          |
+| Check          | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Balance tests  | Passed  | 2026-12-03, local, uncommitted. `BalanceChargingTest`, 8 tests: E69 blocked with "This could cost up to $0.0864 and you have $0.0500 available." (no row, no job); exactly enough credit is enough; E70 an in-flight generation reserves its maximum and blocks the next ($0.0136 available, balance untouched); E68 success debits exactly $0.07234375 and releases the reservation; E75 a duplicate success debits once; E71 a failure costs nothing; E74 a price above the reserved maximum is still charged (balance goes negative, warning logged, next generation blocked); a deleted user's generation succeeds without a debit. `CreateGenerationTest` now gives its users credit. Full suite 2026-12-03: `vendor/bin/pest --parallel --processes=12 --compact` 254 tests (251 passed, 3 skipped as before); `composer ci:check` (lint, vue-tsc, Pint, PHPStan, tests) passes. |
+| Deployed check | Pending | M05-S02.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |

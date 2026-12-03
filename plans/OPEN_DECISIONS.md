@@ -6,11 +6,9 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 
 ## Needs owner answer
 
-| ID                                       | Question                                 | Recommendation                                                              | Needed before |
-| ---------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- | ------------- |
-| [D15](#d15--admin-access)                | How do reviewers reach the admin report? | Seeded reviewer admin account, password shared in the application form only | M06-S01       |
-| [D17](#d17--starting-balance)            | Starting balance for new users?          | $1.00 signup credit                                                         | M07-S01       |
-| [D22](#d22--publishing-the-plans-folder) | Commit `plans/` to the public repo?      | Keep it local; README carries the decisions                                 | M05-S03       |
+| ID                                       | Question                            | Recommendation                              | Needed before |
+| ---------------------------------------- | ----------------------------------- | ------------------------------------------- | ------------- |
+| [D22](#d22--publishing-the-plans-folder) | Commit `plans/` to the public repo? | Keep it local; README carries the decisions | M05-S03       |
 
 ## Owner confirmations
 
@@ -19,6 +17,8 @@ Status values: **Needs owner** (answer before the listed module), **Proposed** (
 - **2026-12-03.** The owner asked for readable code over short or clever code, todo lists for multi-step tasks and parallel subagents (Sonnet, high effort) where useful.
 - **2026-12-03.** D24: land on **Generate** after login and registration, and drop Dashboard from the sidebar (done in M04-S02 instead of M08-S02). D31: History's cost breakdown **shows Pixelforge's cost** and the markup, like the Generate page.
 - **2026-12-03.** D21: deploy to the owner's **shared host** instead of Laravel Cloud. It offers PHP 8.4 or 8.5, MySQL, FTP and cron every minute, but no SSH.
+- **2026-12-03.** Build order changed: the owner chose to build **M06 and M07 before deploying** (M05), so one deploy ships everything. D15: `is_admin` plus an artisan command. D17: a **$1.00 signup credit**, also given to existing users by a migration (D29). D18, D19 and D20 accepted as proposed. All built in M06-S01 to M07-S02.
+- **2026-12-03.** The owner set a Pixelforge **test key** in `.env` for live checks. Keys stay in `.env` only: never in `.env.example`, a commit or a push, not even test keys.
 
 ## Money
 
@@ -139,39 +139,45 @@ Every retry reuses the same `Idempotency-Key`, so a retry after an ambiguous tim
 
 ### D15 — Admin access
 
-**Needs owner.** Add `users.is_admin` (default false), set only by `php artisan app:grant-admin {email}`. Seed one reviewer admin account in production. Share its password only in the application form, never in the repo.
+**Recorded (owner, 2026-12-03), built in M06-S01.** `users.is_admin` (default false, hidden from the shared user object) is set only by `php artisan app:grant-admin {email}` (case-insensitive email, fails on an unknown address). The `viewAdminReport` gate guards the report and the sidebar link. In production, register the reviewer account, then run the command from a one-off cron job (D21). Share its password only in the application form, never in the repo.
 
 - An email allow-list in `.env` is simpler, but registration is open and (with D06) unverified, so anyone could register an allow-listed address first.
 
 ### D16 — Report layout
 
-**Proposed.** One table per UTC day (Pixelforge billing day = `completed_at`). Each day row shows generations, credit spend, provider cost, profit and "Pixelforge says" with a ✓ or ✗ plus the difference. Expand a day to see the same columns per user. The date range defaults to the last 30 days, with a maximum of 92 (Pixelforge's limit).
+**Proposed, built in M06.** One table per UTC day (Pixelforge billing day = `completed_at`). Each day row shows generations, credit spend, provider cost, profit and "Pixelforge says" with a ✓ or ✗ plus the difference. Expand a day to see the same columns per user. The date range defaults to the last 30 days, with a maximum of 92 (Pixelforge's limit, confirmed live as inclusive).
+
+- ✓ compares **cost** to the nanodollar. Pixelforge's generation count is shown beside it whenever it differs, because the docs do not say whether `generations` counts failures.
+- A mismatch shows the exact difference (nine decimals) and whether Pixelforge billed more or less. It is never rounded away.
+- Days that only Pixelforge has (generations we never recorded) are listed too.
+- Pixelforge's usage is cached for 5 minutes per range. If it cannot be loaded, the report still shows our numbers with a notice.
+- MySQL sessions are pinned to UTC (`config/database.php`), so `DATE(completed_at)` is the UTC billing day on any host.
 
 ## Balances (M07)
 
 ### D17 — Starting balance
 
-**Needs owner.** Recommendation: new users get a $1.00 signup credit (a `signup_credit` ledger row), enough for about a dozen medium images (each reserves up to about $0.086), so reviewers can try the app at once. "Buy credits" is always one click away.
+**Recorded (owner, 2026-12-03), built in M07-S01.** New users get a $1.00 signup credit (a `signup_credit` ledger row), enough for about a dozen medium images (each reserves up to about $0.086), so reviewers can try the app at once. "Buy credits" is always one click away.
 
 - Alternative: start at $0. More realistic, but every reviewer's first action is a fake purchase.
 
 ### D18 — What "can't afford" means
 
-**Proposed.** Available credit = balance − Σ(maximum price of the user's `pending`, `queued` and `processing` generations). A new generation is allowed only when available credit ≥ its maximum price. Nothing is debited until success, and the reservation vanishes on failure because it is derived, not stored.
+**Recorded (owner, 2026-12-03), built in M07-S02.** Available credit = balance − Σ(maximum price of the user's `pending`, `queued` and `processing` generations). A new generation is allowed only when available credit ≥ its maximum price. Nothing is debited until success, and the reservation vanishes on failure because it is derived, not stored.
 
 - This guarantees the user can always pay the actual price (actual ≤ maximum at the same rates) without holds that need releasing.
 
 ### D19 — Credit packs
 
-**Proposed.** Fixed packs of $5, $10 and $25 (in `config/pixelforge.php`). The request carries a `purchase_key` UUID made when the page renders, which is unique in the ledger, so a double click credits once. Arbitrary amounts are rejected.
+**Recorded (owner, 2026-12-03), built in M07-S01.** Fixed packs of $5, $10 and $25 (in `config/pixelforge.php`). The request carries a `purchase_key` UUID made each time the Buy credits dialog opens, which is unique in the ledger, so a double click or a retry credits once. A key already used by another user is refused. Arbitrary amounts are rejected, and an `amount` sent with the pack is ignored.
 
 ### D20 — Negative balance
 
-**Proposed.** If Pixelforge's rates at creation are higher than our cached price list, the actual price can exceed the reserved maximum. We still charge the actual price (the user received the image), which may leave the balance slightly negative. The next generation is blocked until the user buys credits. A warning is logged.
+**Recorded (owner, 2026-12-03), built in M07-S02.** If Pixelforge's rates at creation are higher than our cached price list, the actual price can exceed the reserved maximum. We still charge the actual price (the user received the image), which may leave the balance slightly negative. The next generation is blocked until the user buys credits. A warning is logged.
 
-### D29 — Balances introduced after required scope is deployed
+### D29 — Balances for users who registered before them
 
-**Proposed.** When M07 ships, a migration gives every existing user their signup credit. Earlier generations stay in the history and the admin report but are not debited retroactively, because they were taken before balances existed.
+**Recorded (owner, 2026-12-03, with D17), built in M07-S01.** A migration gives every existing user their signup credit, once (running it again changes nothing). Earlier generations stay in the history and the admin report but are not debited retroactively, because they were taken before balances existed.
 
 ## Delivery
 

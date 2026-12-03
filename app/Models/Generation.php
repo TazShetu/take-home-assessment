@@ -141,6 +141,18 @@ class Generation extends Model
     }
 
     /**
+     * Generations that have not finished yet, whether or not Pixelforge has
+     * accepted them. Each one reserves its maximum price from the balance.
+     *
+     * @param  Builder<Generation>  $query
+     */
+    #[Scope]
+    protected function unfinished(Builder $query): void
+    {
+        $query->whereIn('status', [GenerationStatus::Pending, GenerationStatus::Queued, GenerationStatus::Processing]);
+    }
+
+    /**
      * Generations that Pixelforge has accepted and not finished. Pixelforge
      * allows 3 of these at once for the whole account.
      *

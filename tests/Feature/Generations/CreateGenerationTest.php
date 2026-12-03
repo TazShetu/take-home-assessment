@@ -21,6 +21,9 @@ class CreateGenerationTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** $10: enough for every generation these tests start. */
+    private const ENOUGH_CREDIT_NANOS = 10_000_000_000;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,7 +56,7 @@ class CreateGenerationTest extends TestCase
 
     public function test_store_creates_pending_generation_and_dispatches_job()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withCredit(self::ENOUGH_CREDIT_NANOS)->create();
 
         $response = $this->actingAs($user)->post(route('generations.store'), $this->validInput([
             'reference_images' => ['https://example.com/fox.png'],
@@ -124,7 +127,7 @@ class CreateGenerationTest extends TestCase
     public function test_prompt_of_4000_characters_is_accepted_even_with_emoji()
     {
         // 4,000 characters but 16,000 bytes: the limit counts characters.
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->withCredit(self::ENOUGH_CREDIT_NANOS)->create())
             ->post(route('generations.store'), $this->validInput(['prompt' => str_repeat('😀', 4000)]))
             ->assertSessionHasNoErrors();
 
@@ -133,7 +136,7 @@ class CreateGenerationTest extends TestCase
 
     public function test_generation_requests_are_throttled()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withCredit(self::ENOUGH_CREDIT_NANOS)->create();
 
         for ($request = 1; $request <= 10; $request++) {
             $this->actingAs($user)

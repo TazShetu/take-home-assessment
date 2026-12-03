@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\UsageReportController;
+use App\Http\Controllers\CreditPurchaseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GenerationController;
 use App\Http\Controllers\GenerationEstimateController;
@@ -31,6 +33,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('generations/estimate', GenerationEstimateController::class)
         ->middleware('throttle:generation-estimates')
         ->name('generations.estimate');
+
+    Route::post('credits/purchases', CreditPurchaseController::class)
+        ->middleware('throttle:credit-purchases')
+        ->name('credits.purchases.store');
+
+    Route::get('admin/usage', UsageReportController::class)->name('admin.usage');
 });
 
 require __DIR__.'/settings.php';

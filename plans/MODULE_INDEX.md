@@ -1,10 +1,10 @@
 # PromptEdit assessment module index
 
-Build the Pixelforge image app from the [main plan](../plan.md). Complete each module before the next, and work through its submodules in order. Close each module with the [module close checks](GLOBAL_RULES.md#module-close-checks) and record evidence in the submodule files. Required scope (M01–M05) is deployed before the stretch goals (M06–M07). M08 is optional.
+Build the Pixelforge image app from the [main plan](../plan.md). Complete each module before the next, and work through its submodules in order. Close each module with the [module close checks](GLOBAL_RULES.md#module-close-checks) and record evidence in the submodule files. The owner moved the stretch goals (M06–M07) ahead of the deploy (M05) on 2026-12-03, so one deploy ships everything. M08 is optional.
 
 ## Current stage (2026-12-03)
 
-M01, M02 and M03 are built and committed. M04 is built and uncommitted (commits wait for the owner). Live checks against Pixelforge wait for the owner's API key in `.env`. With no local tunnel (D30), live webhook checks happen on the deployed app in M05-S02. Three [owner decisions](OPEN_DECISIONS.md#needs-owner-answer) are open: D15, D17 and D22, needed later. D21 is answered: the owner's shared host (FTP and cron, no SSH) instead of Laravel Cloud. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
+M01 to M04 are built and committed. M06 and M07 are built and uncommitted (commits wait for the owner); M05 (deploy) is next. The owner's Pixelforge test key is in `.env`: read-only live calls (`/pricing`, `/usage`) pass. No generations are made from this machine, because the deployed report compares Pixelforge's usage with the deployed database. With no local tunnel (D30), live webhook checks happen on the deployed app in M05-S02. One [owner decision](OPEN_DECISIONS.md#needs-owner-answer) is open: D22, needed for M05-S03. D21 is answered: the owner's shared host (FTP and cron, no SSH) instead of Laravel Cloud. The convention rules in [REPOSITORY_FINDINGS](REPOSITORY_FINDINGS.md#convention-rules-awaiting-confirmation) await approval and are recorded in M01-S01.
 
 ## Module status
 
@@ -15,8 +15,8 @@ M01, M02 and M03 are built and committed. M04 is built and uncommitted (commits 
 | M03    | [Webhooks and reconciliation](modules/M03-webhooks-and-reconciliation.md)           | Required                | 45 min         | Built   |
 | M04    | [History and product UX](modules/M04-history-and-product-ux.md)                     | Required                | 25 min         | Built   |
 | M05    | [Deployment and submission](modules/M05-deployment-and-submission.md)               | Required                | 55 min         | Planned |
-| M06    | [Admin report](modules/M06-admin-report.md)                                         | Stretch A (owner chose) | 40 min         | Planned |
-| M07    | [Credit balances](modules/M07-credit-balances.md)                                   | Stretch B (owner chose) | 50 min         | Planned |
+| M06    | [Admin report](modules/M06-admin-report.md)                                         | Stretch A (owner chose) | 40 min         | Built   |
+| M07    | [Credit balances](modules/M07-credit-balances.md)                                   | Stretch B (owner chose) | 50 min         | Built   |
 | M08    | [Optional polish](modules/M08-optional-polish.md)                                   | Optional                | As time allows | Planned |
 
 **Required scope: about 3 h 40 min** (inside the brief's 2–4 hours). Stretch: about 1 h 30 min more.
@@ -45,10 +45,10 @@ M01, M02 and M03 are built and committed. M04 is built and uncommitted (commits 
 | [M05-S01](submodules/M05-S01-shared-hosting-deployment.md)            | Shared hosting deployment                 | M04                 | Planned  |
 | [M05-S02](submodules/M05-S02-live-verification-against-pixelforge.md) | Live verification against Pixelforge      | M05-S01             | Planned  |
 | [M05-S03](submodules/M05-S03-readme-and-submission.md)                | README and submission                     | M05-S02, D22 answer | Planned  |
-| [M06-S01](submodules/M06-S01-admin-access-and-daily-report.md)        | Admin access and daily report             | M05, D15 answer     | Planned  |
-| [M06-S02](submodules/M06-S02-usage-reconciliation-with-pixelforge.md) | Usage reconciliation with Pixelforge      | M06-S01             | Planned  |
-| [M07-S01](submodules/M07-S01-ledger-and-buy-credits.md)               | Ledger, signup credit and buy credits     | M06, D17 answer     | Planned  |
-| [M07-S02](submodules/M07-S02-affordability-and-balance-charging.md)   | Affordability check and balance charging  | M07-S01             | Planned  |
+| [M06-S01](submodules/M06-S01-admin-access-and-daily-report.md)        | Admin access and daily report             | M04, D15 answer     | Built    |
+| [M06-S02](submodules/M06-S02-usage-reconciliation-with-pixelforge.md) | Usage reconciliation with Pixelforge      | M06-S01             | Built    |
+| [M07-S01](submodules/M07-S01-ledger-and-buy-credits.md)               | Ledger, signup credit and buy credits     | M06, D17 answer     | Built    |
+| [M07-S02](submodules/M07-S02-affordability-and-balance-charging.md)   | Affordability check and balance charging  | M07-S01             | Built    |
 | [M08-S01](submodules/M08-S01-stored-image-copies.md)                  | Stored image copies                       | M07                 | Optional |
 | [M08-S02](submodules/M08-S02-accessibility-and-visual-polish.md)      | Accessibility and visual polish           | M07                 | Optional |
 

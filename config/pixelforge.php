@@ -46,6 +46,21 @@ return [
     'max_concurrent_generations' => 3,
 
     /*
+    |--------------------------------------------------------------------------
+    | Credits
+    |--------------------------------------------------------------------------
+    |
+    | Credits are US dollars. New users start with a signup credit, so they can
+    | generate straight away. "Buy credits" is a fake purchase of one of these
+    | packs, in whole dollars; any other amount is rejected.
+    |
+    */
+
+    'signup_credit_nanos' => 1_000_000_000,
+
+    'credit_packs_usd' => [5, 10, 25],
+
+    /*
     | Used for estimates only when GET /v1/pricing cannot be reached. Same
     | shape as that response. Actual charges always use the rates stored on
     | each generation, never this list.

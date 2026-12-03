@@ -22,12 +22,12 @@
 
 ## Todo
 
-- [ ] README
+- [x] README (written 2026-12-03, before the deploy at the owner's request; add the live URL after M05-S01)
 - [ ] `.gitignore` per D22, secret scan, public repository
 - [ ] Submission fields ready
 
 ## Evidence
 
-| Check                 | Status  | Evidence |
-| --------------------- | ------- | -------- |
-| README and submission | Pending |          |
+| Check                 | Status  | Evidence                                                                                                                                                                                                                                                  |
+| --------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README and submission | Pending | 2026-12-03: `README.md` written and passes the format check. Every claim was checked against the code and tests. The live URL goes in the marked comment at the top after the deploy; `.gitignore` per D22, the secret scan and submission still pending. |

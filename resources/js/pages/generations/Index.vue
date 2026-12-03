@@ -30,11 +30,12 @@ const hasUnfinishedGenerations = computed(() =>
     props.generations.data.some((generation) => !generation.isFinished),
 );
 
-// Reloads only the generations prop, which the server reads from our own
-// database. Polling runs only while something on this page is unfinished.
+// Reloads only the generations, which the server reads from our own
+// database, and the balance, which changes when one succeeds. Polling runs
+// only while something on this page is unfinished.
 const { start: startPolling, stop: stopPolling } = usePoll(
     POLL_INTERVAL_MS,
-    { only: ['generations'] },
+    { only: ['generations', 'credits'] },
     { autoStart: false },
 );
 

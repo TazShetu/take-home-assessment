@@ -29,13 +29,14 @@
 
 ## Todo
 
-- [ ] `is_admin` + command + gate
-- [ ] `BuildUsageReport` + controller + page
-- [ ] Tests green
+- [x] `is_admin` + command + gate
+- [x] `BuildUsageReport` + controller + page
+- [x] Tests green
 - [ ] Grant the reviewer admin on the server (`app:grant-admin` from a one-off cron job, D21)
 
 ## Evidence
 
-| Check        | Status  | Evidence |
-| ------------ | ------- | -------- |
-| Report tests | Pending |          |
+| Check                        | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Report tests                 | Passed  | 2026-12-03, local, uncommitted. `UsageReportTest`: guests redirected; E63 non-admins get 403 (also with a range; nothing sent to Pixelforge); gate and the `can.viewAdminReport` shared prop; E60 exact spend, provider cost and profit per day and per user (newest day first, biggest spender first); E52 a generation counts on its completion day; E64 range rules (93 days, end before start, future end, a start too far before the default end, bad format; Pixelforge not called) and a 92-day range accepted; E66 deleted user as "Deleted user"; E67 failures add nothing. `GrantAdminCommandTest`, 4 tests: case-insensitive grant, unknown email fails, an existing admin, registration ignores `is_admin`. Full suite 2026-12-03: `vendor/bin/pest --parallel --processes=12 --compact` 254 tests (251 passed, 3 skipped as before); `composer ci:check` (lint, vue-tsc, Pint, PHPStan, tests) passes. |
+| Reviewer admin on the server | Pending | M05-S01 (one-off cron job).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |

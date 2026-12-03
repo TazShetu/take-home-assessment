@@ -2,10 +2,13 @@
 
 namespace App\Actions\Generations;
 
+use App\Actions\Credits\RecordCreditTransaction;
 use App\Data\Pixelforge\GenerationSnapshot;
+use App\Enums\CreditTransactionType;
 use App\Enums\GenerationFailure;
 use App\Enums\GenerationStatus;
 use App\Models\Generation;
+use App\Models\User;
 use App\Services\Pricing\GenerationPriceCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,8 +20,10 @@ use UnexpectedValueException;
  */
 class ApplyGenerationSnapshot
 {
-    public function __construct(private GenerationPriceCalculator $calculator)
-    {
+    public function __construct(
+        private GenerationPriceCalculator $calculator,
+        private RecordCreditTransaction $recordCreditTransaction,
+    ) {
         //
     }
 
@@ -82,6 +87,10 @@ class ApplyGenerationSnapshot
             }
 
             $current->save();
+
+            if ($reportedStatus === GenerationStatus::Succeeded) {
+                $this->debitUser($current);
+            }
 
             if ($reportedStatus->isFinal()) {
                 Log::info('A generation finished.', [
@@ -195,10 +204,49 @@ class ApplyGenerationSnapshot
             'image_url_expires_at' => $snapshot->imageUrlExpiresAt,
             'completed_at' => $snapshot->completedAt,
         ]);
+    }
 
-        // Balances (M07) debit the user here, inside this same transaction.
-        // Lock order: this generation first, then the user, so this cannot
-        // deadlock with creating a generation, which locks only the user.
+    /**
+     * Take the actual price from the user's balance, in the same transaction
+     * as the move to succeeded. The status check above already makes this
+     * happen once; the ledger's unique (generation, type) key is a second
+     * guard.
+     *
+     * Lock order: this generation first, then the user. Creating a generation
+     * or buying credits locks only the user, so this cannot deadlock.
+     */
+    private function debitUser(Generation $current): void
+    {
+        // A user who deleted their account has no balance left to charge.
+        $user = $current->user_id === null
+            ? null
+            : User::query()->lockForUpdate()->find($current->user_id);
+
+        if ($user === null) {
+            return;
+        }
+
+        $priceNanos = (int) $current->price_nanos;
+
+        // Only possible if Pixelforge's rates for this generation were higher
+        // than the price list we estimated with. The user received the image,
+        // so they pay the actual price, even if the balance goes negative.
+        if ($priceNanos > $current->max_price_nanos) {
+            Log::warning('A generation cost more than the maximum it reserved.', [
+                'generation_id' => $current->id,
+                'user_id' => $user->id,
+                'price_nanos' => $priceNanos,
+                'max_price_nanos' => $current->max_price_nanos,
+                'balance_before_nanos' => $user->credit_balance_nanos,
+            ]);
+        }
+
+        $this->recordCreditTransaction->handle(
+            user: $user,
+            type: CreditTransactionType::GenerationCharge,
+            amountNanos: -$priceNanos,
+            generation: $current,
+        );
     }
 
     /**

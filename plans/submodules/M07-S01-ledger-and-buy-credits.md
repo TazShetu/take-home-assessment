@@ -31,13 +31,13 @@
 
 ## Todo
 
-- [ ] Migrations + enum + model
-- [ ] Signup credit
-- [ ] `PurchaseCredits` + controller + modal + shared prop
-- [ ] Tests green
+- [x] Migrations + enum + model
+- [x] Signup credit (new users, and existing users once by migration, D29)
+- [x] `PurchaseCredits` + controller + modal + shared prop
+- [x] Tests green
 
 ## Evidence
 
-| Check        | Status  | Evidence |
-| ------------ | ------- | -------- |
-| Ledger tests | Pending |          |
+| Check        | Status | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ledger tests | Passed | 2026-12-03, local, uncommitted. `PurchaseCreditsTest`: guests redirected; E68 a $10 pack adds exactly 10,000,000,000 nanodollars with `balance_after` and the "Added $10.00 in credits." toast; E72 the same `purchase_key` twice credits once; E73 seven rejected inputs (no pack, unknown pack, fraction, negative, text, missing or malformed key); an `amount` sent with the pack is ignored; another user's key is refused; the shared `credits` prop (balance, available, packs) and the raw columns kept out of `auth.user`. `SignupCreditTest`: E76 registration gives $1.00 with a ledger row; the D29 migration credits existing users once and changes nothing on a second run. |

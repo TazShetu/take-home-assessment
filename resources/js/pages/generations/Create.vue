@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Form, Head, useHttp } from '@inertiajs/vue3';
+import { Form, Head, useHttp, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import BuyCreditsModal from '@/components/BuyCreditsModal.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import MoneyAmount from '@/components/MoneyAmount.vue';
 import ReferenceImageInputs from '@/components/ReferenceImageInputs.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -75,6 +77,20 @@ const estimateRequest = useHttp<EstimateRequest, PriceEstimate>({
 const estimateFailed = ref(false);
 const currentEstimate = computed(() =>
     hasPrompt.value ? estimateRequest.response : null,
+);
+
+const page = usePage();
+const credits = computed(() => page.props.credits);
+
+// Only a hint, so the button can be disabled early: the server checks the
+// balance again under a lock when the generation is created. Comparing the
+// exact decimal strings as numbers is precise enough for that.
+const exceedsAvailableCredit = computed(
+    () =>
+        currentEstimate.value !== null &&
+        credits.value !== null &&
+        Number(currentEstimate.value.maximum.usd) >
+            Number(credits.value.available.usd),
 );
 
 let estimateTimer: ReturnType<typeof setTimeout> | undefined;
@@ -221,21 +237,55 @@ function tokenRange(tokens: number, maxTokens: number): string {
                     :errors="errors"
                 />
 
-                <div class="flex items-center gap-4">
-                    <Button
-                        type="submit"
-                        :disabled="processing || !hasPrompt"
-                        data-test="generate-button"
-                    >
-                        Generate
-                    </Button>
-                    <span
-                        v-if="currentEstimate"
+                <div class="grid gap-2">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <Button
+                            type="submit"
+                            :disabled="
+                                processing ||
+                                !hasPrompt ||
+                                exceedsAvailableCredit
+                            "
+                            data-test="generate-button"
+                        >
+                            Generate
+                        </Button>
+                        <span
+                            v-if="currentEstimate"
+                            class="text-sm text-muted-foreground"
+                        >
+                            About {{ currentEstimate.typical.display }}, at most
+                            {{ currentEstimate.maximum.display }}
+                        </span>
+                    </div>
+
+                    <p
+                        v-if="credits"
                         class="text-sm text-muted-foreground"
+                        data-test="available-credit"
                     >
-                        About {{ currentEstimate.typical.display }}, at most
-                        {{ currentEstimate.maximum.display }}
-                    </span>
+                        You have
+                        <MoneyAmount :money="credits.available" /> available.
+                        <span
+                            v-if="exceedsAvailableCredit"
+                            class="text-destructive"
+                        >
+                            This image could cost more than that.
+                        </span>
+                    </p>
+
+                    <div
+                        v-if="errors.credits || exceedsAvailableCredit"
+                        class="flex flex-wrap items-center gap-3"
+                    >
+                        <InputError :message="errors.credits" />
+                        <!-- The dialog renders outside this form, so its own form is not nested. -->
+                        <BuyCreditsModal>
+                            <Button type="button" variant="outline" size="sm">
+                                Buy credits
+                            </Button>
+                        </BuyCreditsModal>
+                    </div>
                 </div>
             </Form>
 

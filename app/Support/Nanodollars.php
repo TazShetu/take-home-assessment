@@ -18,6 +18,9 @@ class Nanodollars
 {
     public const DECIMAL_PLACES = 9;
 
+    /** One US dollar. */
+    public const PER_USD = 1_000_000_000;
+
     /**
      * Parse a USD amount such as "0.046125000" into nanodollars (46125000).
      *

@@ -108,14 +108,15 @@ With the 25% markup the user's maximum is 0.46734375 USD. Costs are exact. A tok
 
 `GET /v1/usage`, per UTC day, **for the calling key only**. It is the source of truth for that key's provider cost.
 
-- `start_date`, `end_date`: `YYYY-MM-DD` UTC, inclusive. Default is the last 30 days ending today. Max 92 days.
+- `start_date`, `end_date`: `YYYY-MM-DD` UTC, inclusive. Default is the last 30 days ending today. Max 92 days. **Verified live (2026-12-03):** a 92-day inclusive range is accepted and returns 92 days; 93 days is rejected with "The date range may cover at most 92 days."
 - **A generation is billed on the UTC day it completed, not the day it was created.**
 - `cost_usd`: exact decimal string with nine decimal places. Days without usage appear with zeros.
 - Response `{object: "usage", start_date, end_date, data: [{date, generations, input_text_tokens, input_image_tokens, output_tokens, reasoning_tokens, cost_usd}], total: {…}}`. Docs example day: `{date: "2026-11-01", generations: 3, input_text_tokens: 41, input_image_tokens: 0, output_tokens: 3300, reasoning_tokens: 2950, cost_usd: "0.169080000"}`.
-- `generations` presumably counts billed (succeeded) generations only. The docs imply this without stating it. **Verify** against a live day that includes a failure.
+- `generations` presumably counts billed (succeeded) generations only. The docs imply this without stating it. **Verify** against a live day that includes a failure. The report's ✓ compares cost only and shows a differing count beside it, so either answer is visible.
+- **Verified live (2026-12-03), with the owner's test key:** the response has exactly the documented top-level keys (`object`, `start_date`, `end_date`, `data`, `total`) and day keys, idle days come back with zeros, and `DailyUsage::listFromResponse()` parses it. `GET /v1/pricing` parses into our `PriceList`.
 - The Pixelforge dashboard shows the same numbers per key or for all keys.
 
-Other limits: `daily_limit_exceeded` documents **no `Retry-After`**, so treat it as final for the UTC day. The `Retry-After` value for `rate_limit_exceeded` is not stated, so always read the header.
+Other limits: `daily_limit_exceeded` documents **no `Retry-After`**, so treat it as final for the UTC day. For `rate_limit_exceeded` the docs say to wait the seconds in the `Retry-After` header without giving a typical value, so always read the header.
 
 ## Webhooks
 

@@ -4,7 +4,7 @@ Read the [main plan](../../plan.md) and [Global Rules](../GLOBAL_RULES.md). Work
 
 **Objective** Each user has a balance, can buy credits with a fake purchase, and cannot start a generation whose worst-case price exceeds their available credit.
 
-**Prerequisites** [M06](M06-admin-report.md) closed. [D17](../OPEN_DECISIONS.md#d17--starting-balance) answered.
+**Prerequisites** [M06](M06-admin-report.md) built. [D17](../OPEN_DECISIONS.md#d17--starting-balance) answered (recorded 2026-12-03).
 
 **Completion evidence** Balance tests pass. A deployed run buys credits, generates and shows the exact debit.
 

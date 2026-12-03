@@ -20,12 +20,16 @@
 
 ## Todo
 
-- [ ] Usage merge + cache
-- [ ] Match column UI
-- [ ] Tests green, live ✓
+- [x] Usage merge + cache
+- [x] Match column UI (`PixelforgeCheck.vue`)
+- [x] Tests green
+- [x] Live usage response parsed with the owner's test key
+- [ ] Live ✓ on a day with real generations (deployed app, M05-S02)
 
 ## Evidence
 
-| Check                               | Status  | Evidence |
-| ----------------------------------- | ------- | -------- |
-| Reconciliation tests and live match | Pending |          |
+| Check                | Status  | Evidence                                                                                                                                                                                                                                                                                                                                               |
+| -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Reconciliation tests | Passed  | 2026-12-03, local, uncommitted. `UsageReportTest`: E61 days match (an idle day on both sides is left out); E62 a one-nanodollar mismatch and a Pixelforge-only day flagged with the exact difference, totals included; E65 a 503 still shows our numbers with `pixelforgeAvailable` false; Pixelforge's usage is fetched once per 5 minutes per range. |
+| Live usage response  | Passed  | 2026-12-03, owner's test key, read-only. `GET /v1/usage` returns the documented keys and zero days, and `DailyUsage::listFromResponse()` parses it. A 92-day inclusive range is accepted and 93 days is rejected, matching our form.                                                                                                                   |
+| Live match           | Pending | Needs real generations on the deployed app (M05-S02). Generations made locally with the same key would count in Pixelforge's usage but not in the deployed database.                                                                                                                                                                                   |
