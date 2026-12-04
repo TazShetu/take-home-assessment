@@ -2,9 +2,9 @@
 
 A Laravel app that turns prompts into images through **Pixelforge**, a simulated AI image API, and charges users **exactly** what each image cost plus 25%. It is built for an API that fails on purpose: rate limits, overloads, generations that fail after they start, and webhooks that arrive late, twice or out of order.
 
-<!-- Live app: add the deployed URL here after the deploy. -->
+**Live app** [test.tendevs.com](https://test.tendevs.com/)
 
-**Reviewers:** the admin account for the usage report is shared in the application form, never in this repository.
+**Reviewer access** The application form will include the email and password for a dedicated demo admin account with access to the [admin usage report](https://test.tendevs.com/admin/usage).
 
 ## Contents
 
@@ -104,7 +104,7 @@ Pixelforge prices in fractions of a cent, so money is stored as **integer nanodo
     - Pixelforge's generation count appears beside the check whenever it differs from ours.
 - **Range:** defaults to the last 30 days. At most 92 days, both ends included, which is Pixelforge's limit (checked live).
 - **When Pixelforge is unreachable:** its usage is cached for 5 minutes. If it can't be loaded, the report still shows our numbers with a notice.
-- **Admins:** `php artisan app:grant-admin someone@example.com`. Registration can't set the flag.
+- An operator grants report access to a registered account through [Artisan locally or phpMyAdmin on the shared host](#grant-admin-access-on-shared-hosting).
 
 ## Stretch B: credit balances
 
@@ -129,7 +129,7 @@ The brief leaves some details open on purpose. These are the choices and why.
 | Live status          | Inertia polling every 3 seconds, only while something is unfinished | It reads our own database. Nothing extra to deploy.                                                                       |
 | Expired images       | A placeholder after 24 hours                                        | The brief allows it. Keeping copies would need object storage on the host.                                                |
 | Report day           | The UTC day a generation completed                                  | Pixelforge bills on that day, so the report can match `GET /v1/usage` exactly                                             |
-| Admins               | An `is_admin` flag set by an artisan command                        | Registration is open, so an email allow-list could be claimed by anyone who registers that address first                  |
+| Admins               | An operator sets `is_admin` on an existing account                  | Registration is open, so an email allow-list could be claimed by anyone who registers that address first                  |
 | "Can't afford"       | Available credit must cover the **maximum** price                   | The user can always pay the actual price, with no holds to release                                                        |
 | Email verification   | Off                                                                 | Reviewers can register and try the app at once                                                                            |
 | Hosting              | Shared hosting with cron, no SSH                                    | See [Deployment](#deployment)                                                                                             |
@@ -181,18 +181,82 @@ Static analysis: PHPStan at level 7, `vue-tsc` in strict mode, Pint, and the fro
 
 ## Deployment
 
-The app runs on shared hosting with PHP 8.4+, MySQL and cron, and **no SSH**:
+The deployment uses cPanel shared hosting with PHP 8.4.1 or newer, MySQL and cron. The host provides File Manager and phpMyAdmin for administration without SSH.
 
-- **The release is built on a workstation:** `composer install --no-dev`, then `npm run build`. It is uploaded as a zip, with the document root set to `public/`.
-- **One-off artisan commands run from a temporary cron job:** migrations, `optimize` and `app:grant-admin`. Output goes to a log file.
-- **Two permanent cron jobs, every minute,** take the place of a worker daemon:
-    ```
-    php artisan schedule:run                        # the reconcile poll
-    php artisan queue:work --max-time=55 --sleep=3  # each worker lives about a minute
-    ```
-- **`INERTIA_SSR_ENABLED=false`:** no Node process runs on the host.
-- **MySQL sessions are pinned to UTC,** so a generation always lands on Pixelforge's billing day, whatever time zone the host uses.
-- **The webhook URL is set on the deployed key:** `https://<domain>/webhooks/pixelforge`. Its signing secret goes in `PIXELFORGE_WEBHOOK_SECRET`.
+### Build and serve the release
+
+Build the release on a workstation with `composer install --no-dev --optimize-autoloader`, `npm ci` and `npm run build`. Upload `vendor/` with the application and include the full `public/build/` directory, which is generated locally and ignored by Git. Inertia SSR is disabled in `config/inertia.php`, so PHP serves the app and the browser runs the compiled Vue assets.
+
+The shared host keeps Laravel and its production `.env` outside the subdomain's document root. Copy the contents of `public/`, including `.htaccess` and `build/`, into the document root. The deployed `index.php` loads Laravel from the private directory and calls `usePublicPath(__DIR__)` so Vite reads `build/manifest.json` beside that entry point.
+
+This shared-hosting `index.php` assumes the document root and the private `actual_test_tendevs` directory are siblings. Use the absolute application path for `$appPath` if your layout differs.
+
+```php
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
+$appPath = dirname(__DIR__).'/actual_test_tendevs';
+
+if (file_exists($maintenance = $appPath.'/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+require $appPath.'/vendor/autoload.php';
+
+/** @var Application $app */
+$app = require_once $appPath.'/bootstrap/app.php';
+
+$app->usePublicPath(__DIR__);
+$app->handleRequest(Request::capture());
+```
+
+### Configure the two every-minute cron jobs
+
+Set `QUEUE_CONNECTION=database` in production. Use a PHP CLI binary with PHP 8.4.1 or newer, `pdo_mysql`, and a working Guzzle HTTP transport for both jobs. The site uses CloudLinux PHP Selector for web requests. Cron runs the binary named in each command, so it can load a different set of extensions. [CloudLinux PHP Selector and CLI configuration](https://cloudlinux.zendesk.com/hc/en-us/articles/360014084800-PHP-Selector-Integration-with-cPanel)
+
+In **cPanel → Advanced → Cron Jobs**, enter `*` in each of the five schedule fields (**Minute**, **Hour**, **Day**, **Month**, **Weekday**) for every-minute jobs. Paste only the shell command into the **Command** field and replace `USERNAME` with the cPanel account name. [cPanel Cron Jobs documentation](https://docs.cpanel.net/cpanel/advanced/cron-jobs/)
+
+Run this check as a temporary every-minute job from the private application directory.
+
+```sh
+cd /home/USERNAME/actual_test_tendevs && /usr/local/bin/php -r 'require "vendor/autoload.php"; GuzzleHttp\Utils::chooseHandler(); echo "PHP ", PHP_VERSION, " (", PHP_BINARY, "), HTTP transport OK, pdo_mysql=", extension_loaded("pdo_mysql") ? "yes" : "no", PHP_EOL;' >> storage/logs/php-cli-check.log 2>&1
+```
+
+Check `storage/logs/php-cli-check.log` for PHP 8.4.1 or newer, `HTTP transport OK` and `pdo_mysql=yes`. If the check fails, repeat it with the host's PHP Selector CLI path, such as `/opt/alt/php84/usr/bin/php` for PHP 8.4. Remove the check after it passes and use the passing binary in both permanent commands below. [CloudLinux guidance on PHP cron jobs](https://cloudlinux.zendesk.com/hc/en-us/articles/115004491345-Running-PHP-from-cronjob)
+
+On a fresh deployment, use the same PHP binary to run `artisan migrate --force` and `artisan config:cache` through a temporary cron job. Check the output in a private log and remove the job once both commands succeed. Add the two permanent jobs with the `* * * * *` schedule.
+
+**Scheduler** polls Pixelforge for missing status updates and prunes expired invitations on its daily schedule.
+
+```sh
+cd /home/USERNAME/actual_test_tendevs && /usr/local/bin/php artisan schedule:run >> storage/logs/scheduler-cron.log 2>&1
+```
+
+**Queue worker** submits pending generations and picks up retries from the database queue. Cron starts a short-lived worker every minute.
+
+```sh
+cd /home/USERNAME/actual_test_tendevs && /usr/local/bin/php artisan queue:work database --max-time=55 --sleep=3 >> storage/logs/queue-cron.log 2>&1
+```
+
+After both entries appear under **Current Cron Jobs**, submit `[succeed] a red fox` on the live app and confirm it moves from **Pending** to **Succeeded** in History. If it stays pending, check `storage/logs/queue-cron.log` in File Manager. If Pixelforge accepts the request but the status stalls, check the webhook delivery log and `storage/logs/scheduler-cron.log`.
+
+Set the production Pixelforge key's signing secret in `PIXELFORGE_WEBHOOK_SECRET` and use the deployed HTTPS webhook URL. The Pixelforge dashboard should show HTTP `204` for a signed test event. MySQL sessions use UTC to match Pixelforge's billing day. [Deployed webhook endpoint](https://test.tendevs.com/webhooks/pixelforge)
+
+### Grant admin access on shared hosting
+
+Register the intended reviewer account on the deployed app first. In **cPanel → phpMyAdmin**, select the production database from `DB_DATABASE`, open the **SQL** tab and run this query with the email of the account you registered.
+
+```sql
+UPDATE users
+SET is_admin = 1
+WHERE email = 'reviewer@example.com';
+```
+
+The `email` column is unique, so the query updates only that account. It sets the same flag as `php artisan app:grant-admin reviewer@example.com`. Verify access by signing in with the account and opening [the admin usage report](https://test.tendevs.com/admin/usage).
 
 ## Where to look
 
