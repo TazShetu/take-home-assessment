@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Support\Nanodollars;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +48,28 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
+            'can' => fn () => [
+                'viewAdminReport' => $user?->can('viewAdminReport') ?? false,
+            ],
+            'credits' => fn () => $user === null ? null : $this->credits($user),
+        ];
+    }
+
+    /**
+     * The user's balance, what is left after unfinished generations reserve
+     * their maximum price, and the packs they can buy.
+     *
+     * @return array{balance: array{usd: string, display: string}, available: array{usd: string, display: string}, packs: list<array{usd: int, label: string}>}
+     */
+    private function credits(User $user): array
+    {
+        return [
+            'balance' => Nanodollars::toMoney($user->credit_balance_nanos),
+            'available' => Nanodollars::toMoney($user->availableCreditNanos()),
+            'packs' => array_values(array_map(
+                fn (int $usd): array => ['usd' => $usd, 'label' => Nanodollars::display($usd * Nanodollars::PER_USD, decimals: 2)],
+                config()->array('pixelforge.credit_packs_usd'),
+            )),
         ];
     }
 }

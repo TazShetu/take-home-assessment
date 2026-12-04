@@ -54,6 +54,26 @@ class UserFactory extends Factory
     }
 
     /**
+     * An admin, who can open the usage report.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+        ]);
+    }
+
+    /**
+     * A balance without ledger rows, for tests that only need spending power.
+     */
+    public function withCredit(int $nanodollars): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'credit_balance_nanos' => $nanodollars,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

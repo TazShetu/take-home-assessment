@@ -2,9 +2,11 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Credits\RecordCreditTransaction;
 use App\Actions\Teams\CreateTeam;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\CreditTransactionType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -14,8 +16,10 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules, ProfileValidationRules;
 
-    public function __construct(private CreateTeam $createTeam)
-    {
+    public function __construct(
+        private CreateTeam $createTeam,
+        private RecordCreditTransaction $recordCreditTransaction,
+    ) {
         //
     }
 
@@ -39,6 +43,13 @@ class CreateNewUser implements CreatesNewUsers
             ]);
 
             $this->createTeam->handle($user, $user->name."'s Team", isPersonal: true);
+
+            // Every user starts with credit, so they can generate straight away.
+            $this->recordCreditTransaction->handle(
+                user: $user,
+                type: CreditTransactionType::SignupCredit,
+                amountNanos: config()->integer('pixelforge.signup_credit_nanos'),
+            );
 
             return $user;
         });

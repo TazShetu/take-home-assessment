@@ -1,5 +1,6 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { Credits } from '@/types/credits';
 import type { Team } from '@/types/teams';
 
 // Extend ImportMeta interface for Vite...
@@ -23,6 +24,11 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             currentTeam: Team | null;
             teams: Team[];
+            can: {
+                viewAdminReport: boolean;
+            };
+            /** Null for guests. */
+            credits: Credits | null;
             [key: string]: unknown;
         };
     }
